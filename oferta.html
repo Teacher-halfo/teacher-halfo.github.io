@@ -1011,7 +1011,7 @@
 (function(){
     /* cada parceiro: o texto que aparece em cima dos planos. cupom aplicado no checkout do Stripe. */
     var PARCEIROS = {
-        noborders: 'Você veio pelo NoBorders. Use o cupom <strong>NOBORDERS</strong> no checkout.',
+        noborders: 'Você veio pelo Teacher Matt. Use o cupom <strong>NOBORDERS</strong> no checkout.',
         speakleticia: 'Você veio pela Letícia. Use o cupom <strong>SPEAKLETICIA</strong> no checkout.',
         mina:      'Você veio por indicação. O cupom aparece no checkout.'
     };
@@ -1031,6 +1031,569 @@
         function fire(){ try { if (window.umami) umami.track('partner_view', { parceiro: p }); } catch (e) {} }
         if (window.umami) { fire(); } else { setTimeout(fire, 1500); }
     } catch (e) {}
+})();
+</script>
+
+<!-- ====================================================================
+     POPUP DO SITE  ·  QUIZ "SEU CAMINHO"  (2026-08-12)
+     --------------------------------------------------------------------
+     So UM popup ativo por vez. Este e o que esta NO AR.
+     Troque  var ACTIVE  la embaixo:
+        'quiz'   = perene. 3 perguntas -> contato -> caminho (LAC / Discord / Parceiro)
+        'oferta' = campanha. captura o contato e joga pra oferta.html
+     Abre em 10s (ou quando o mouse sai pra cima, no desktop).
+     Pra testar sem esperar e sem o bloqueio de sessao: ?popup=1 na URL.
+     Vive no index.html e no oferta.html (copiado 2026-11-08). Mude nos dois.
+     ==================================================================== -->
+<div id="leadPopup" class="lead-overlay" role="dialog" aria-modal="true" aria-labelledby="leadTitle" hidden>
+    <div class="lead-modal terminal-window" role="document">
+        <div class="terminal-bar">
+            <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+            <span class="terminal-title pixel-font">~/seu-caminho</span>
+            <button type="button" class="lead-close pixel-font" id="leadClose" aria-label="fechar">&#10005;</button>
+        </div>
+        <div class="lead-body" id="leadBody"></div>
+    </div>
+</div>
+
+<style>
+    /* ===== POPUP DO QUIZ — usa os mesmos tokens do style.css ===== */
+    .lead-overlay {
+        position: fixed; inset: 0; z-index: 9999;   /* acima do whatsapp-fab (200) */
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px; background: rgba(15, 13, 10, 0.86);
+        overflow-y: auto; animation: leadFade 0.25s ease;
+    }
+    .lead-overlay[hidden] { display: none; }
+    @keyframes leadFade { from { opacity: 0; } to { opacity: 1; } }
+
+    .lead-modal {
+        width: 100%; max-width: 440px; margin: auto;
+        max-height: calc(100vh - 40px);
+        display: flex; flex-direction: column; background: var(--ink);
+    }
+    .lead-modal .terminal-bar { flex-shrink: 0; }
+    .terminal-title { color: var(--gray-light); font-size: 0.72rem; letter-spacing: 0.04em; margin-left: 6px; }
+    .lead-close {
+        margin-left: auto; cursor: pointer; background: transparent; border: 0;
+        color: var(--gray-mid); font-size: 1.1rem; line-height: 1; padding: 2px 6px;
+    }
+    .lead-close:hover { color: var(--brand-yellow); }
+    .lead-body { padding: 22px 22px 26px; overflow-y: auto; font-family: var(--body-font); color: var(--earth-white); }
+
+    /* barrinha de progresso */
+    .q-prog { display: flex; gap: 5px; margin: 0 0 18px; }
+    .q-prog i { flex: 1; height: 4px; background: var(--gray-deep); display: block; }
+    .q-prog i.on { background: var(--brand-yellow); }
+
+    /* pixel font so no que e curto. frase comprida vai na fonte de texto,
+       senao nao da pra ler no celular. */
+    .lead-eyebrow { font-family: var(--pixel-font); color: var(--sun); font-size: 0.7rem; letter-spacing: 0.04em; margin: 0 0 12px; }
+    .lead-title { font-family: var(--body-font); font-weight: 700; color: var(--parchment);
+                  font-size: 1.18rem; line-height: 1.4; margin: 0 0 16px; }
+    .lead-sub { color: var(--mist); font-size: 0.94rem; line-height: 1.55; margin: 0 0 18px; }
+    .lead-sub strong { color: var(--brand-yellow); }
+
+    .q-opt {
+        display: block; width: 100%; text-align: left; cursor: pointer;
+        background: var(--ink-soft); color: var(--earth-white); border: 2px solid var(--gray-deep);
+        padding: 14px; margin: 0 0 10px; font-family: var(--body-font);
+        font-size: 0.94rem; line-height: 1.45; transition: border-color 0.15s, transform 0.1s;
+    }
+    .q-opt:hover, .q-opt:focus { border-color: var(--brand-yellow); outline: none; }
+    .q-opt:active { transform: translate(2px, 2px); }
+    .q-back { background: none; border: 0; color: var(--gray-mid); font-family: var(--pixel-font);
+              font-size: 0.68rem; text-decoration: underline; cursor: pointer; padding: 8px 0 0; }
+
+    .lead-form { display: flex; flex-direction: column; }
+    .lead-label { font-family: var(--pixel-font); color: var(--brand-yellow); font-size: 0.66rem; letter-spacing: 0.04em; margin: 0 0 6px; }
+    .lead-input {
+        background: var(--ink-soft); color: var(--earth-white);
+        border: 2px solid var(--gray-deep); border-radius: 0;
+        padding: 11px 12px; margin: 0 0 14px;
+        font-family: var(--body-font); font-size: 1rem; width: 100%;
+        box-sizing: border-box; transition: border-color 0.15s;
+    }
+    .lead-input::placeholder { color: var(--gray-mid); }
+    .lead-input:focus { outline: none; border-color: var(--brand-yellow); }
+    .lead-input.is-invalid { border-color: #d9534f; }
+    .lead-consent { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0 12px;
+                    font-size: 0.8rem; line-height: 1.4; cursor: pointer; color: var(--mist); }
+    .lead-consent input { margin-top: 3px; flex-shrink: 0; }
+    .lead-note { font-size: 0.78rem; line-height: 1.45; color: var(--mist);
+                 text-align: center; margin: 10px 0 0; }
+    .lead-error { background: rgba(217,83,79,0.14); border: 1px solid #d9534f; color: #f3b6b4;
+                  font-size: 0.85rem; line-height: 1.4; padding: 8px 10px; margin: 0 0 12px; }
+    .lead-error[hidden] { display: none; }
+
+    .lead-btn {
+        display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer;
+        font-family: var(--pixel-font); font-size: 0.82rem; letter-spacing: 0.02em; line-height: 1.35;
+        padding: 13px 14px; margin: 0 0 10px; border: 2px solid var(--ink); transition: transform 0.1s;
+    }
+    .lead-btn:active { transform: translate(2px, 2px); }
+    .lead-btn-primary { background: var(--brand-yellow); color: var(--ink) !important; box-shadow: 4px 4px 0 var(--sun); }
+    .lead-btn-alt { background: var(--ink-soft); color: var(--earth-white) !important; border-color: var(--brand-yellow); box-shadow: 4px 4px 0 var(--gray-deep); }
+    .lead-btn-wa { background: var(--solarpunk); color: var(--ink) !important; box-shadow: 4px 4px 0 #4d7326; }
+    .lead-btn-ghost { background: none; border: 0; box-shadow: none; color: var(--gray-mid);
+                      font-size: 0.7rem; text-decoration: underline; padding: 10px 0 0; margin: 0; }
+    .lead-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .res-tag { display: inline-block; font-family: var(--pixel-font); font-size: 0.64rem; letter-spacing: 0.06em;
+               background: var(--brand-yellow); color: var(--ink); border: 2px solid var(--ink); padding: 5px 9px; margin: 0 0 14px; }
+    .res-price { font-family: var(--pixel-font); color: var(--brand-yellow); font-size: 0.72rem; line-height: 1.5;
+                 margin: 0 0 16px; padding: 9px 11px; border: 1px dashed var(--brand-yellow); }
+    .btn-sep { font-family: var(--pixel-font); color: var(--gray-mid); font-size: 0.64rem; text-align: center;
+               margin: 16px 0 10px; letter-spacing: 0.04em; }
+
+    @media (max-width: 600px) {
+        .lead-overlay { padding: 10px; align-items: flex-start; }
+        .lead-body { padding: 18px 16px 22px; }
+        .lead-title { font-size: 1.08rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lead-overlay { animation: none; } }
+</style>
+
+<script>
+(function(){
+    /* ============ AJUSTE AQUI ============ */
+    var ACTIVE        = 'quiz';        // 'quiz' (perene)  |  'oferta' (campanha)
+    var DELAY_MS      = 10000;         // 10s
+    var LEAD_ENDPOINT = 'https://half-o-leads.oliveira-heitor.workers.dev';
+
+    var WA         = 'https://wa.me/5519991513041?text=';
+    var CAL_30     = 'https://cal.com/teacherheitor/30min';
+    var GEM        = 'https://gemini.google.com/gem/1dxyKWbdcOpqDFalahQaeXPFwgo8VuhVB?usp=sharing';
+    var DISCORD    = 'https://discord.gg/bJD7fcKxhy';
+    var LAC_ANUAL  = 'https://buy.stripe.com/4gM00k4Ds5pw4fJeQmbfO0b';
+    var LAC_MENSAL = 'https://buy.stripe.com/eVqbJ2d9YbNU4fJcIebfO09';
+    /* ===================================== */
+
+    var QUESTIONS = [
+      { eyebrow: '› Só 3 perguntas, depois eu te passo o melhor plano',
+        title:   'Como tá o seu inglês hoje?',
+        opts: [ { t: 'Travo quando tento falar.',    v: 0 },
+                { t: 'Seguro uma conversa básica.', v: 1 },
+                { t: 'Quase fluente, só quero deixar mais fluído.', v: 2 } ] },
+
+      { eyebrow: '› 2 de 3',
+        title:   'Hoje, você já tem uma situação onde precisa usar o inglês?',
+        opts: [ { t: 'Não. Até consumir filme e música é difícil.', v: 0 },
+                { t: 'Não. Entendo algumas coisas, mas nunca falo.', v: 1 },
+                { t: 'Sim, já tenho onde falar. Mas preciso melhorar.', v: 2 } ] },
+
+      { eyebrow: '› Depois dessa aqui, eu te passo o primeiro passo',
+        title:   'Qual é a sua meta com o inglês?',
+        opts: [ { t: 'Já tenho uma oportunidade lá fora.', v: 2 },
+                { t: 'Quero me conectar com o mundo', v: 1 },
+                { t: 'Amo filme e série, e sonho em viajar pra fora.', v: 0 } ] }
+    ];
+
+    var RESULTS = {
+      lac: {
+        tag:   'SEU CAMINHO: LAC',
+        title: 'Você não precisa de mais estudo. Precisa de um lugar pra usar.',
+        desc:  'Pelo que você respondeu, o problema não é falta de conteúdo, é falta de <strong>uso</strong>. Na LAC você pratica toda semana: a minha newsletter, atividades que realmente te fazem usar o idioma, e gente pra conversar. É o caminho mais direto pra destravar.',
+        price: 'LAC anual · R$ 949,90/ano<br>ou mensal · R$ 94,90/mês',
+        cta: [ { label: '› Entrar na LAC (anual)', url: LAC_ANUAL,  ev: 'lac_checkout_anual',  cls: 'lead-btn-primary' },
+               { label: '› Prefiro o mensal',      url: LAC_MENSAL, ev: 'lac_checkout_mensal', cls: 'lead-btn-alt' } ],
+        wa: 'Oi Heitor! Fiz o quiz no Half-o-Fluent. Queria saber mais sobre a LAC.'
+      },
+      gem: {
+        tag:   'SEU CAMINHO: PARCEIRO DE PRÁTICA',
+        title: 'Você sabe uma coisa ou outra, mas ainda não consegue se expressar.',
+        desc:  'Você trava, e não é falta de base. É falta de um lugar seguro pra errar. Eu te entrego um parceiro de prática treinado com o meu material, <strong>de graça</strong>. Fala com ele hoje. Quando quiser começar de verdade, a LAC tá aqui.',
+        price: 'grátis · começa agora',
+        cta: [ { label: '› Pegar meu parceiro de prática', url: GEM,        ev: 'gem_open',            cls: 'lead-btn-primary' },
+               { label: '› Prefiro começar hoje!',         url: LAC_MENSAL, ev: 'lac_checkout_mensal', cls: 'lead-btn-alt' } ],
+        wa: 'Oi Heitor! Fiz o quiz no Half-o-Fluent. Queria saber mais sobre o Teacher Assistant.'
+      },
+      discord: {
+        tag:   'SEU CAMINHO: DISCORD',
+        title: 'Você já fala até que bem. Falta só ser ouvido.',
+        desc:  'Seu caso não é destravar, é manter o inglês vivo. No Discord a galera pratica sem hora marcada: joga Wordle, comenta o que tá assistindo em inglês, responde quando dá. Tudo <strong>de graça</strong>.',
+        price: 'grátis · começa agora',
+        cta: [ { label: '› Entrar no Discord grátis', url: DISCORD,    ev: 'discord_join',        cls: 'lead-btn-primary' },
+               { label: '› Prefiro começar hoje!',    url: LAC_MENSAL, ev: 'lac_checkout_mensal', cls: 'lead-btn-alt' } ],
+        wa: 'Oi Heitor! Fiz o quiz no Half-o-Fluent. Queria saber mais sobre o Discord.'
+      }
+    };
+
+    /* 046 (2026-08-27): oferta.html foi APAGADO do repo. Este modo continua
+       dormente (ACTIVE = 'quiz'). Se um dia reativar, o destino tem que ser
+       recriado ANTES de trocar o ACTIVE, senão a pessoa cai num 404 depois
+       de entregar o contato. */
+    var OFERTA = {
+      eyebrow: '› oferta por tempo limitado',
+      title:   'Oferta especial da LAC.',
+      desc:    'Deixa teu contato que eu te levo pra oferta.',
+      button:  '› Quero ver a oferta',
+      success: 'index.html#planos'
+    };
+
+    /* PONTUAÇÃO 0-6. Quanto MAIOR, melhor o inglês e mais forte a meta.
+         0-1 => parceiro de prática   2-3 => discord   4-6 => LAC
+       ATALHO: quem tem oportunidade de emprego/estudo la fora vai direto pra LAC. */
+    function route(total, goalJob) {
+      if (goalJob)    { return 'lac'; }
+      if (total >= 4) { return 'lac'; }
+      if (total >= 2) { return 'discord'; }
+      return 'gem';
+    }
+
+    /* Resumo curto das 3 respostas, pra levar contexto pra fora do popup
+       (WhatsApp / notas do Cal.com), sem precisar reabrir o quiz.
+       redirectResumo (2026-08-16): quando o resultado vem de volta por
+       redirect do worker (ver "resultado por redirect" mais abaixo), a
+       pagina recarregou e "answers" esta vazio de novo, entao usa o resumo
+       que a propria pagina mandou pro worker antes de navegar, e que o
+       worker devolveu na URL. */
+    var redirectResumo = null;
+    function quizSummary() {
+      if (redirectResumo != null) { return redirectResumo; }
+      var lines = [];
+      for (var i = 0; i < answers.length; i++) {
+        if (answers[i]) { lines.push('Q' + (i + 1) + ': ' + answers[i].texto); }
+      }
+      return lines.join(' | ');
+    }
+
+    /* Link do Cal.com com nome/notas pre-preenchidos (o Cal.com aceita isso
+       via querystring nativamente: ?name=...&notes=...). Sem nome quando
+       ainda nao foi digitado (ex: botao na propria tela de captura). */
+    function calLink(notes, nome) {
+      var url = CAL_30 + '?notes=' + encodeURIComponent(notes);
+      if (nome) { url += '&name=' + encodeURIComponent(nome); }
+      return url;
+    }
+
+    var overlay = document.getElementById('leadPopup');
+    var body    = document.getElementById('leadBody');
+    var closeEl = document.getElementById('leadClose');
+    if (!overlay || !body) { return; }
+
+    var step = 0, score = 0, goalJob = false, answers = [], leadNome = '';
+    function track(n) {
+      try { if (window.umami) { umami.track(n); } } catch (e) {}
+      if (window.hofMeta) { window.hofMeta(n); }
+    }
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function prog(i) {
+      var h = '<div class="q-prog">';
+      for (var k = 0; k < 4; k++) { h += '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }
+      return h + '</div>';
+    }
+    function reset() { step = 0; score = 0; goalJob = false; answers = []; }
+
+    /* ---------- perguntas ---------- */
+    function renderQ() {
+      var q = QUESTIONS[step];
+      var h = prog(step) + '<p class="lead-eyebrow">' + q.eyebrow + '</p><h2 class="lead-title" id="leadTitle">' + q.title + '</h2>';
+      for (var i = 0; i < q.opts.length; i++) {
+        h += '<button type="button" class="q-opt" data-v="' + q.opts[i].v + '" data-i="' + i + '">' + q.opts[i].t + '</button>';
+      }
+      if (step > 0) { h += '<button type="button" class="q-back" id="qBack">‹ voltar</button>'; }
+      body.innerHTML = h;
+
+      var opts = body.querySelectorAll('.q-opt');
+      for (var j = 0; j < opts.length; j++) {
+        opts[j].addEventListener('click', function () {
+          var v = parseInt(this.getAttribute('data-v'), 10);
+          var i = parseInt(this.getAttribute('data-i'), 10);
+          score += v;
+          if (step === 2 && i === 0) { goalJob = true; }
+          answers[step] = { pergunta: step + 1, opcao: i + 1, texto: this.textContent, peso: v };
+          track('quiz_a' + (step + 1));   /* quiz_a1 / quiz_a2 / quiz_a3 = respondeu a pergunta N */
+          step++;
+          if (step < QUESTIONS.length) { renderQ(); }
+          else { track('quiz_completed'); renderForm(); }
+        });
+      }
+      var back = document.getElementById('qBack');
+      if (back) {
+        back.addEventListener('click', function () {
+          step--;
+          score -= answers[step].peso;
+          if (step === 2) { goalJob = false; }
+          renderQ();
+        });
+      }
+    }
+
+    /* ---------- formulario ---------- */
+    function formHtml(eyebrow, title, sub, button) {
+      return '<p class="lead-eyebrow">' + eyebrow + '</p>' +
+        '<h2 class="lead-title" id="leadTitle">' + title + '</h2>' +
+        '<p class="lead-sub">' + sub + '</p>' +
+        '<form class="lead-form" id="leadForm" novalidate>' +
+        '<label class="lead-label" for="leadNome">Nome</label>' +
+        '<input class="lead-input" id="leadNome" type="text" autocomplete="name" placeholder="Como você se chama?" required>' +
+        '<label class="lead-label" for="leadZap">WhatsApp (com DDD)</label>' +
+        '<input class="lead-input" id="leadZap" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(19) 99999-9999" required>' +
+        '<p class="lead-error" id="leadError" role="alert" hidden></p>' +
+        '<button type="submit" class="lead-btn lead-btn-primary" id="leadSubmit">' + button + '</button>' +
+        '<p class="lead-note">Ao continuar, você receberá os meus materiais na próxima página!</p>' +
+        '</form>';
+    }
+
+    /* DDDs que existem de verdade no Brasil. Os buracos sao de proposito:
+       20, 23, 25, 26, 29, 30, 36, 39, 40, 50, 52, 56 a 60, 70, 72, 76, 78,
+       80 e 90 NAO existem. E por buraco assim que numero inventado passa. */
+    var DDD_BR = [11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,
+                  38,41,42,43,44,45,46,47,48,49,51,53,54,55,61,62,63,64,65,66,
+                  67,68,69,71,73,74,75,77,79,81,82,83,84,85,86,87,88,89,91,92,
+                  93,94,95,96,97,98,99];
+
+    /* Devolve os 11 digitos nacionais limpos, ou null se nao for celular BR.
+       Celular no Brasil = DDD (2) + 9 + 8 digitos. Sempre. */
+    function zapBR(raw) {
+      var d = String(raw || '').replace(/\D/g, '');
+      if (d.slice(0, 2) === '55' && d.length > 11) { d = d.slice(2); }   /* tira o +55 se a pessoa digitou */
+      if (d.length !== 11) { return null; }                              /* 10 digitos = fixo ou faltando o 9 */
+      if (DDD_BR.indexOf(parseInt(d.slice(0, 2), 10)) === -1) { return null; }
+      if (d.charAt(2) !== '9') { return null; }                          /* celular sempre comeca com 9 */
+      if (/^(\d)\1+$/.test(d.slice(2))) { return null; }                 /* 11999999999 e amigos */
+      return d;
+    }
+
+    function wireForm(onDone) {
+      document.getElementById('leadForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var n = document.getElementById('leadNome'),
+            w = document.getElementById('leadZap'),
+            err = document.getElementById('leadError'),
+            btn = document.getElementById('leadSubmit');
+        err.hidden = true;
+        n.classList.remove('is-invalid'); w.classList.remove('is-invalid');
+
+        function bad(msg, f) { err.textContent = msg; err.hidden = false; if (f) { f.classList.add('is-invalid'); f.focus(); } }
+        if (!n.value.trim()) { return bad('Me diz seu nome, por favor.', n); }
+
+        /* VALIDACAO DE WHATSAPP BR (2026-08-22). Antes era so "tem 10 digitos
+           ou mais", e foi por isso que 6799375538 passou: 10 digitos, DDD
+           valido, mas faltando o 9 do celular. Numero fake nao e so um lead
+           que nao da pra contatar. Desde 20/08 o pixel dispara Lead nessa
+           tela, entao lixo aqui ENSINA A META a procurar gente que preenche
+           lixo. Por isso a validacao virou de verdade. */
+        var zap = zapBR(w.value);
+        if (!zap) { return bad('Coloca um WhatsApp brasileiro de verdade, com DDD e o 9 na frente. Ex: (19) 99999-9999', w); }
+
+        leadNome = n.value.trim();   /* guarda pra pre-preencher o Cal.com no resultado */
+
+        /* so conta como envio DEPOIS que passou na validacao. */
+        track('lead_submit');
+
+        var rota = (ACTIVE === 'quiz') ? route(score, goalJob) : null;
+        var payload = {
+          /* manda o numero JA NORMALIZADO (11 digitos nacionais), nao o que a
+             pessoa digitou. O worker poe o 55 na frente pro link do wa.me. */
+          nome: n.value.trim(), email: '', whatsapp: zap, consent: true,
+          source: (ACTIVE === 'quiz') ? 'popup_quiz' : 'popup_oferta',
+          quiz: (ACTIVE === 'quiz') ? { respostas: answers, pontos: score, rota: rota, meta_emprego: goalJob } : null,
+          resumo: (ACTIVE === 'quiz') ? quizSummary() : '',
+          page: location.href, timestamp: new Date().toISOString()
+        };
+
+        btn.disabled = true;
+
+        /* NAVEGACAO DE PAGINA INTEIRA, NAO IFRAME (2026-08-16, 4a rodada do
+           dia). Historico completo no commit, resumo: text/plain+sendBeacon,
+           depois fetch+keepalive, depois +sendBeacon de reforco, depois
+           <form> pra um iframe escondido. NENHUMA sobreviveu ao navegador do
+           Instagram no iPhone/iPad, mesmo com a pessoa preenchendo, apertando
+           enviar, e ficando na tela. O mesmo iframe escondido funcionou
+           perfeito no Safari do mesmo aparelho, entao nao e bug generico do
+           iOS, e especificamente o navegador do Instagram. Pesquisa (Felix
+           Krause / krausefx.com) explica o motivo: esse navegador injeta um
+           script proprio (pcm.js) em toda pagina visitada, que fica de olho
+           em todo toque em botao e ativamente procura iframes na pagina,
+           documentado como causa de "problemas e travamentos" em sites de
+           terceiro.
+
+           Nenhum truque de codigo escapa disso com confiabilidade (pesquisa
+           de mercado confirma: "nenhum servico contorna com confianca o
+           navegador embutido da Meta no iOS"), MAS uma navegacao de pagina
+           INTEIRA (sem iframe, sem fetch, sem beacon, literalmente o
+           navegador trocando de pagina) e o unico primitivo que o script
+           deles nao pode bloquear sem quebrar a navegacao normal do proprio
+           Instagram (que precisa de link/formulario funcionando pra existir).
+           Entao a pagina agora navega pra valer pro worker, que processa o
+           lead e manda de volta um redirect 303 pra ca com o resultado do
+           quiz na URL (ver "resultado por redirect" mais abaixo), sem exigir
+           nenhum toque extra da pessoa, sem faixa de aviso, sem pedir pra
+           abrir no Safari. O worker.js decide o formato da resposta agora
+           (nao da mais pra ler aqui, e navegacao de pagina de verdade). */
+        var f2 = document.createElement('form');
+        f2.method = 'POST';
+        f2.action = LEAD_ENDPOINT;
+        f2.style.display = 'none';
+        function addHidden(name, value) {
+          var inp = document.createElement('input');
+          inp.type = 'hidden'; inp.name = name; inp.value = value == null ? '' : value;
+          f2.appendChild(inp);
+        }
+        addHidden('nome', payload.nome);
+        addHidden('email', payload.email);
+        addHidden('whatsapp', payload.whatsapp);
+        addHidden('consent', 'true');
+        addHidden('source', payload.source);
+        addHidden('quiz', payload.quiz ? JSON.stringify(payload.quiz) : '');
+        addHidden('resumo', payload.resumo);
+        addHidden('page', payload.page);
+        addHidden('timestamp', payload.timestamp);
+        document.body.appendChild(f2);
+        f2.submit();   /* a pagina navega a partir daqui. nada depois disso e garantido rodar. */
+      });
+    }
+
+    /* ---------- resultado ---------- */
+    function renderResult(forceKey) {
+      /* forceKey (2026-08-16): usado quando o resultado vem de volta por
+         redirect do worker, ai usa a rota que o worker ja calculou em vez de
+         recalcular com score/goalJob (que estao zerados de novo apos o
+         reload da pagina). */
+      var key = forceKey || route(score, goalJob), r = RESULTS[key];
+      if (!r) { key = route(score, goalJob); r = RESULTS[key]; }  /* forceKey invalido/desconhecido: cai pro calculo normal */
+      track('quiz_result_' + key);
+      var h = '<span class="res-tag">' + r.tag + '</span>' +
+              '<h2 class="lead-title" id="leadTitle">' + r.title + '</h2>' +
+              '<p class="lead-sub">' + r.desc + '</p>' +
+              '<p class="res-price">' + r.price + '</p>';
+      for (var i = 0; i < r.cta.length; i++) {
+        h += '<a href="' + r.cta[i].url + '" target="_blank" rel="noopener" class="lead-btn ' + r.cta[i].cls +
+             '" data-umami-event="' + r.cta[i].ev + '">' + r.cta[i].label + '</a>';
+      }
+      /* so Cal.com aqui (2026-08-16): o WhatsApp direto mora na tela de
+         captura, essa tela fica so com o agendamento com o resultado
+         ja preenchido nas notas. */
+      var notes = 'Caminho: ' + r.tag.replace('SEU CAMINHO: ', '') + ' | ' + quizSummary();
+      h += '<p class="btn-sep">— ou fala comigo direto —</p>' +
+           '<a href="' + calLink(notes, leadNome) + '" target="_blank" rel="noopener" class="lead-btn lead-btn-alt" data-umami-event="quiz_call">› Marcar 30 min comigo</a>' +
+           '<button type="button" class="lead-btn lead-btn-ghost" id="leadRedo">não é bem isso? refazer</button>';
+      body.innerHTML = h;
+      document.getElementById('leadRedo').addEventListener('click', function () { reset(); track('quiz_redo'); renderQ(); });
+    }
+
+    function renderForm() {
+      /* Escape hatch (2026-08-16): pra quem chegou ate aqui, ja respondeu o
+         quiz inteiro, mas nao quer digitar nome/whatsapp agora. Em vez de
+         perder essa pessoa, oferece falar direto, sem formulario. So existe
+         no fluxo do quiz (ACTIVE === 'quiz'), a oferta continua sem isso. */
+      var key = (ACTIVE === 'quiz') ? route(score, goalJob) : null;
+      var r = key ? RESULTS[key] : null;
+      var escapeHatch = '';
+      if (r) {
+        /* so WhatsApp aqui (2026-08-16): cada tela com uma opcao so. O
+           agendamento com o resultado prefilled mora na tela de resultado. */
+        escapeHatch = '<p class="btn-sep">— ou fala comigo direto —</p>' +
+          '<a href="' + WA + encodeURIComponent(r.wa) + '" target="_blank" rel="noopener" class="lead-btn lead-btn-wa" data-umami-event="capture_whatsapp">› Chamar no WhatsApp</a>';
+      }
+      body.innerHTML = prog(3) + formHtml(
+        '› pronto, já sei o teu caminho',
+        'Pra onde eu mando?',
+        'Deixa teu contato que eu te mostro o resultado e te mando o acesso.',
+        '› Ver meu resultado'
+      ) + escapeHatch;
+      wireForm(function () { renderResult(); });
+    }
+
+    function renderOferta() {
+      /* ATENCAO (2026-08-16): desde a troca do envio pra navegacao de pagina
+         inteira, wireForm() nunca mais chama esse onDone, a pagina ja
+         navegou pro worker antes disso rodar. ACTIVE = 'quiz' hoje, esse
+         modo 'oferta' fica dormente, entao deixei assim, mas se reativar a
+         campanha isso precisa de ajuste (o worker.js so sabe redirecionar de
+         volta pro site do quiz, nao pra OFERTA.success). */
+      body.innerHTML = formHtml(OFERTA.eyebrow, OFERTA.title, OFERTA.desc, OFERTA.button);
+      wireForm(function () { window.location.href = OFERTA.success; });
+    }
+
+    /* ---------- abrir / fechar ---------- */
+    var FORCE   = /[?&]popup=1/.test(location.search);
+    var SEEN_KEY = 'hof_popup_' + ACTIVE + '_v1';
+    var shown = false;
+    if (!FORCE) { try { if (sessionStorage.getItem(SEEN_KEY) === '1') { shown = true; } } catch (e) {} }
+
+    function show() {
+      if (shown) { return; }
+      shown = true;
+      if (!FORCE) { try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {} }
+      reset();
+      overlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+      if (ACTIVE === 'oferta') { track('popup_oferta_shown'); renderOferta(); }
+      else { track('popup_quiz_shown'); renderQ(); }
+    }
+    function hide() { overlay.hidden = true; document.body.style.overflow = ''; }
+
+    /* RESULTADO POR REDIRECT (2026-08-16): quando a pagina volta do worker
+       depois do envio do lead (ver "NAVEGACAO DE PAGINA INTEIRA" no
+       wireForm), a URL carrega ?leadResult=1&rota=...&nome=...&resumo=...
+       &saved=... . Reabre o popup direto na tela de resultado, sem repetir
+       o quiz, sem depender de nenhum estado que a pagina tinha antes de
+       navegar (tudo vem da propria URL, nao de sessionStorage). */
+    (function () {
+      try {
+        var qs = new URLSearchParams(location.search);
+        if (qs.get('leadResult') !== '1') { return; }
+        var rota = qs.get('rota') || '';
+        leadNome = qs.get('nome') || '';
+        redirectResumo = qs.get('resumo') || '';
+        var saved = qs.get('saved');
+        shown = true;
+        if (!FORCE) { try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {} }
+        reset();
+        overlay.hidden = false;
+        document.body.style.overflow = 'hidden';
+        track('lead_result_view' + (saved === '0' ? '_unconfirmed' : ''));
+        renderResult(rota || null);
+        try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+      } catch (e) {}
+    })();
+
+    /* GATILHO (2026-08-14): nao abre mais por tempo. So abre quando a pessoa
+       ROLA ate o #metodo, ou seja, ja demonstrou interesse. E NUNCA abre por
+       cima de um video que esta tocando na tela: se estiver, guarda o pedido e
+       abre quando o video pausar, acabar, ou sair da tela. */
+    var heroV = document.getElementById('heroVideo');
+    var vInView = false, pending = false;
+
+    function videoBusy() { return !!(heroV && vInView && !heroV.paused && !heroV.ended); }
+    function request()   { if (shown) { return; } if (videoBusy()) { pending = true; return; } show(); }
+    function release()   { if (pending && !videoBusy()) { pending = false; show(); } }
+
+    if (heroV) {
+      heroV.addEventListener('pause', release);
+      /* video acabou = assistiu ate o fim. Melhor momento possivel pra perguntar. */
+      heroV.addEventListener('ended', function () { release(); request(); });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { vInView = e[0].isIntersecting; release(); },
+                                 { threshold: 0.35 }).observe(heroV);
+      } else { vInView = true; }
+    }
+
+    if (!shown) {
+      if (FORCE) {
+        setTimeout(show, 300);
+      } else {
+        var metodo = document.getElementById('metodo');
+        if (metodo && 'IntersectionObserver' in window) {
+          var mio = new IntersectionObserver(function (e) {
+            if (e[0].isIntersecting) { mio.disconnect(); request(); }
+          }, { rootMargin: '-45% 0px -45% 0px' });
+          mio.observe(metodo);
+        } else {
+          setTimeout(request, DELAY_MS);   /* fallback pra navegador sem IntersectionObserver */
+        }
+        document.addEventListener('mouseout', function onExit(ev) {
+          if (ev.clientY <= 0) { request(); document.removeEventListener('mouseout', onExit); }
+        });
+      }
+    }
+
+    if (closeEl) { closeEl.addEventListener('click', hide); }
+    overlay.addEventListener('click', function (ev) { if (ev.target === overlay) { hide(); } });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !overlay.hidden) { hide(); } });
 })();
 </script>
 
