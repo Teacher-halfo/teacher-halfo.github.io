@@ -2,6 +2,44 @@
 <html lang="pt-BR">
 <head>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="f7b550e4-48d6-4816-8ac1-0fb7448a039a"></script>
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '971643325947322');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=971643325947322&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+
+    <!-- Espelha no pixel SO os eventos que servem pra otimizar anuncio.
+         O resto continua so no Umami. Um lugar so pra mudar o mapa. -->
+    <script>
+    window.hofMeta = function (n) {
+      if (!window.fbq) { return; }
+      try {
+        /* 2026-08-20: era 'lead_captured', que MORREU na reescrita de 16/08
+           (navegacao de pagina inteira). O evento nao existe mais na pagina,
+           entao o pixel ficou sem NENHUM Lead desde entao, e sem Lead nao da
+           pra otimizar a campanha por lead. Agora escuta 'lead_result_view',
+           que so dispara quando o worker devolve o redirect JA TENDO salvo.
+           Comparacao exata de proposito: a falha dispara
+           'lead_result_view_unconfirmed' e NAO pode contar como Lead. */
+        if (n === 'lead_result_view') { fbq('track', 'Lead'); }
+        else if (n === 'quiz_completed') { fbq('trackCustom', 'QuizCompleted'); }
+        else if (n === 'lac_checkout_anual' || n === 'lac_checkout_mensal') { fbq('track', 'InitiateCheckout'); }
+        else if (n === 'discord_join') { fbq('trackCustom', 'DiscordJoin'); }
+      } catch (e) {}
+    };
+    </script>
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1595,6 +1633,15 @@
     overlay.addEventListener('click', function (ev) { if (ev.target === overlay) { hide(); } });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !overlay.hidden) { hide(); } });
 })();
+</script>
+
+<script>
+/* Os links de checkout/discord usam data-umami-event no HTML. Este listener espelha
+   esses cliques na Meta (copiado do index.html, 2026-11-08). */
+document.addEventListener('click', function (ev) {
+  var el = ev.target && ev.target.closest ? ev.target.closest('[data-umami-event]') : null;
+  if (el && window.hofMeta) { window.hofMeta(el.getAttribute('data-umami-event')); }
+}, true);
 </script>
 
 </body>
