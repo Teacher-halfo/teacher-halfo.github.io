@@ -635,6 +635,9 @@
         track('offer_unlocked', { via: via });
     }
 
+    // ---- chave 3 (2026-12-17): quem fez o quiz e tocou em "Entrar no LAC". ----
+    document.addEventListener('hof:planos', function(){ unlock('quiz'); });
+
     // ---- chave 2: leitura. Chegou na DEMONSTRACAO = leu o caminho todo. ----
     if (demo && 'IntersectionObserver' in window) {
         var ioDemo = new IntersectionObserver(function(entries){
@@ -871,7 +874,7 @@
      --------------------------------------------------------------------
      So UM popup ativo por vez. Este e o que esta NO AR.
      Troque  var ACTIVE  la embaixo:
-        'quiz'   = perene. 3 perguntas -> contato -> caminho (LAC / Discord / Parceiro)
+        'quiz'   = perene. perguntas (lista ASK) -> contato -> relatorio e caminho (LAC / Discord)
         'oferta' = campanha. captura o contato e joga pra oferta.html
      Abre em 10s (ou quando o mouse sai pra cima, no desktop).
      Pra testar sem esperar e sem o bloqueio de sessao: ?popup=1 na URL.
@@ -971,10 +974,6 @@
                       font-size: 0.7rem; text-decoration: underline; padding: 10px 0 0; margin: 0; }
     .lead-btn:disabled { opacity: 0.6; cursor: wait; }
 
-    .res-tag { display: inline-block; font-family: var(--pixel-font); font-size: 0.64rem; letter-spacing: 0.06em;
-               background: var(--brand-yellow); color: var(--ink); border: 2px solid var(--ink); padding: 5px 9px; margin: 0 0 14px; }
-    .res-price { font-family: var(--pixel-font); color: var(--brand-yellow); font-size: 0.72rem; line-height: 1.5;
-                 margin: 0 0 16px; padding: 9px 11px; border: 1px dashed var(--brand-yellow); }
     .btn-sep { font-family: var(--pixel-font); color: var(--gray-mid); font-size: 0.64rem; text-align: center;
                margin: 16px 0 10px; letter-spacing: 0.04em; }
 
@@ -984,6 +983,38 @@
         .lead-title { font-size: 1.08rem; }
     }
     @media (prefers-reduced-motion: reduce) { .lead-overlay { animation: none; } }
+
+    /* ===== quiz e relatorio (2026-12-17) ===== */
+    .q-opt[aria-pressed] { padding-left: 44px; position: relative; }
+    .q-opt[aria-pressed]::before { content: ''; position: absolute; left: 14px; top: 15px; width: 14px; height: 14px;
+                                   border: 2px solid var(--gray-mid); box-sizing: content-box; }
+    .q-opt[aria-pressed="true"] { border-color: var(--brand-yellow); }
+    .q-opt[aria-pressed="true"]::before { background: var(--brand-yellow); border-color: var(--brand-yellow); }
+    .q-num { display: block; font-family: var(--pixel-font); color: var(--brand-yellow); font-size: 0.7rem; font-weight: 400; margin: 0 0 4px; }
+    .q-solo { border-color: var(--brand-yellow); }
+    .q-when { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+    .q-when legend { padding: 0; line-height: 1.5; }
+    .q-when label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer;
+                    font-size: 0.94rem; border-bottom: 1px solid var(--gray-deep); }
+    .q-when input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--brand-yellow); }
+    .q-when.is-invalid label { border-color: #d9534f; }
+    .lead-form .lead-label { line-height: 1.5; }
+    .q-hint { font-size: 0.84rem; line-height: 1.45; color: var(--mist); margin: 0 0 8px; }
+    textarea.lead-input { resize: vertical; }
+    .rep-strip { display: flex; border-top: 1px solid var(--gray-deep); border-bottom: 1px solid var(--gray-deep); margin: 0 0 16px; }
+    .rep-strip div { flex: 1; min-width: 0; padding: 10px 8px 10px 10px; border-left: 1px solid var(--gray-deep); }
+    .rep-strip div:first-child { flex: 0.6; border-left: 0; padding-left: 0; }
+    .rep-strip b { display: block; font-family: var(--pixel-font); font-weight: 400; font-size: 0.62rem; color: var(--brand-yellow); margin: 0 0 4px; }
+    .rep-strip span { font-size: 0.92rem; line-height: 1.35; }
+    .rep-frase { font-size: 0.94rem; line-height: 1.5; margin: 0 0 16px; overflow-wrap: anywhere; }
+    .rep-frase b { display: block; font-size: 0.84rem; color: var(--mist); font-weight: 400; }
+    .rep-box { background: var(--ink-soft); border: 1px solid var(--gray-deep); padding: 16px 14px 8px; margin: 0 0 22px; }
+    .rep-box .lead-title { margin: 0 0 8px; }
+    .rep-box p, .rep-box li { font-size: 0.9rem; line-height: 1.5; }
+    .rep-box p { margin: 0 0 12px; }
+    .rep-box ol { margin: 0; padding: 0 0 0 20px; }
+    .rep-box li { margin: 0 0 10px; }
+    .rep-est { font-size: 0.86rem; line-height: 1.5; color: var(--mist); margin: 22px 0 12px; }
 </style>
 
 <script>
@@ -995,59 +1026,79 @@
 
     var WA         = 'https://wa.me/5519991513041?text=';
     var CAL_30     = 'https://cal.com/teacherheitor/30min';
-    var GEM        = 'https://gemini.google.com/gem/1dxyKWbdcOpqDFalahQaeXPFwgo8VuhVB?usp=sharing';
     var DISCORD    = 'https://discord.gg/bJD7fcKxhy';
-    var LAC_ANUAL  = 'https://buy.stripe.com/4gM00k4Ds5pw4fJeQmbfO0b';
-    var LAC_MENSAL = 'https://buy.stripe.com/eVqbJ2d9YbNU4fJcIebfO09';
     /* ===================================== */
 
-    var QUESTIONS = [
-      { eyebrow: '› Só 3 perguntas, depois eu te passo o melhor plano',
-        title:   'Como tá o seu inglês hoje?',
-        opts: [ { t: 'Travo quando tento falar.',    v: 0 },
-                { t: 'Seguro uma conversa básica.', v: 1 },
-                { t: 'Quase fluente, só quero deixar mais fluído.', v: 2 } ] },
+    /* AS PERGUNTAS (2026-12-17, Heitor). ASK diz quais esta pagina faz, na ordem.
+       niv: nivel de quem toca naquele texto (o primeiro que NAO entendeu).
+       multi: da pra marcar varias; sem marcar nada = "ainda nao tentei nada". */
+    var QUESTIONS = {
+      hoje: {
+        title: 'Como tá o seu inglês hoje?',
+        opts: [ { t: 'Travo quando tento falar.' },
+                { t: 'Seguro uma conversa básica.' },
+                { t: 'Quase fluente, só quero deixar mais fluido.' } ] },
+      leitura: {
+        title: 'Toca no primeiro texto que você não conseguiu entender.', sub: 'Entendeu todos? A resposta tá no fim da lista.',
+        opts: [ { niv: 'A1',  s: 'Não entendeu o texto 1', t: 'My name is Ana. I work in a small store near my house. Every morning I drink coffee with my sister, and we talk about our day.' },
+                { niv: 'A2+', s: 'Não entendeu o texto 2', t: 'Last year I decided to change jobs. I was afraid at first, but I kept looking until I found a company that gave me more time with my family.' },
+                { niv: 'B1',  s: 'Não entendeu o texto 3', t: 'Although the meeting had been carefully planned, it soon became clear that neither side was willing to compromise, and a simple agreement dragged on for weeks.' },
+                { niv: 'B2',  s: 'Entendeu os três textos', t: 'Entendi os três.', solo: true } ] },
+      situacao: {
+        title: 'Hoje, você já tem uma situação onde precisa usar o inglês?',
+        opts: [ { t: 'Não. Até consumir filme e música é difícil.' },
+                { t: 'Não. Entendo algumas coisas, mas nunca falo.' },
+                { t: 'Sim, já tenho onde falar. Mas preciso melhorar.' } ] },
+      meta: {
+        title: 'Qual é a sua meta com o inglês?',
+        opts: [ { t: 'Já tenho uma oportunidade lá fora.', job: true },
+                { t: 'Quero me conectar com o mundo.' },
+                { t: 'Amo filme e série, e sonho em viajar pra fora.' } ] },
+      seis: {
+        title: 'Daqui a 6 meses, onde você acha que o seu inglês deveria estar?',
+        opts: [ { t: 'Conversando sem travar.' },
+                { t: 'Usando no trabalho ou numa entrevista.' },
+                { t: 'Morando ou viajando fora sem depender de ninguém.' } ] },
+      tentou: {
+        title: 'O que você já tentou?', multi: true, sub: 'Pode marcar mais de uma.',
+        opts: [ { t: 'Escola ou curso' },
+                { t: 'Aplicativo' },
+                { t: 'Professor particular' },
+                { t: 'Sozinho, com série, música e jogo' } ] }
+    };
+    var ASK = ['hoje', 'leitura', 'situacao', 'meta'];
+    var QUANDO = ['Essa semana', 'Esse mês', 'Nos próximos meses', 'Só tô olhando por enquanto'];
 
-      { eyebrow: '› 2 de 3',
-        title:   'Hoje, você já tem uma situação onde precisa usar o inglês?',
-        opts: [ { t: 'Não. Até consumir filme e música é difícil.', v: 0 },
-                { t: 'Não. Entendo algumas coisas, mas nunca falo.', v: 1 },
-                { t: 'Sim, já tenho onde falar. Mas preciso melhorar.', v: 2 } ] },
+    /* A mesma tabela das regras dos alunos (.cline/skills/students, secao 7). */
+    var NIVEIS = {
+      'A1':  { pal: 'primeiras 1.000', inp: '30 min por semana' },
+      'A2+': { pal: '1.000–2.500',     inp: '30 min por semana' },
+      'B1':  { pal: '2.500–4.000',     inp: '1 hora por semana' },
+      'B2':  { pal: '4.000–6.000',     inp: '2 horas por semana' }
+    };
 
-      { eyebrow: '› Depois dessa aqui, eu te passo o primeiro passo',
-        title:   'Qual é a sua meta com o inglês?',
-        opts: [ { t: 'Já tenho uma oportunidade lá fora.', v: 2 },
-                { t: 'Quero me conectar com o mundo', v: 1 },
-                { t: 'Amo filme e série, e sonho em viajar pra fora.', v: 0 } ] }
+    var ACOES = [
+      ['Redes sociais', 'Siga 3 pessoas que falam em inglês sobre algo que você já acompanha em português.'],
+      ['YouTube', 'Pesquise em inglês o que você pesquisaria em português. Use a legenda em inglês só pra conferir se entendeu.'],
+      ['Streaming', 'Reveja algo que você já viu, com áudio e legenda em inglês. Você já conhece a história, então presta atenção no idioma.'],
+      ['Música', 'Uma por semana, com a letra aberta. Cante primeiro e adivinhe o assunto. Só traduza se ficar na dúvida.'],
+      ['Livros e artigos', 'Leia sobre o seu trabalho ou hobby. Se você para em toda linha, escolha algo mais fácil.']
     ];
 
     var RESULTS = {
       lac: {
-        tag:   'SEU CAMINHO: LAC',
-        title: 'Você não precisa de mais estudo. Precisa de um lugar pra usar.',
-        desc:  'Pelo que você respondeu, o problema não é falta de conteúdo, é falta de <strong>uso</strong>. Na LAC você pratica toda semana: a minha newsletter, atividades que realmente te fazem usar o idioma, e gente pra conversar. É o caminho mais direto pra destravar.',
-        price: 'LAC anual · R$ 949,90/ano<br>ou mensal · R$ 94,90/mês',
-        cta: [ { label: '› Entrar na LAC (anual)', url: LAC_ANUAL,  ev: 'lac_checkout_anual',  cls: 'lead-btn-primary' },
-               { label: '› Prefiro o mensal',      url: LAC_MENSAL, ev: 'lac_checkout_mensal', cls: 'lead-btn-alt' } ],
-        wa: 'Oi Heitor! Fiz o quiz no Half-o-Fluent. Queria saber mais sobre a LAC.'
-      },
-      gem: {
-        tag:   'SEU CAMINHO: PARCEIRO DE PRÁTICA',
-        title: 'Você sabe uma coisa ou outra, mas ainda não consegue se expressar.',
-        desc:  'Você trava, e não é falta de base. É falta de um lugar seguro pra errar. Eu te entrego um parceiro de prática treinado com o meu material, <strong>de graça</strong>. Fala com ele hoje. Quando quiser começar de verdade, a LAC tá aqui.',
-        price: 'grátis · começa agora',
-        cta: [ { label: '› Pegar meu parceiro de prática', url: GEM,        ev: 'gem_open',            cls: 'lead-btn-primary' },
-               { label: '› Prefiro começar hoje!',         url: LAC_MENSAL, ev: 'lac_checkout_mensal', cls: 'lead-btn-alt' } ],
-        wa: 'Oi Heitor! Fiz o quiz no Half-o-Fluent. Queria saber mais sobre o Teacher Assistant.'
+        title: 'Você já tem inglês. Falta usar.',
+        titleA1: 'Você não precisa saber tudo pra começar a usar.',
+        desc:  'No LAC você usa toda semana, e eu corrijo com o motivo de cada mudança.',
+        cta: [ { label: '› Entrar no LAC', url: '#planos', ev: 'quiz_to_planos', cls: 'lead-btn-primary' } ],
+        nome: 'LAC'
       },
       discord: {
-        tag:   'SEU CAMINHO: DISCORD',
-        title: 'Você já fala até que bem. Falta só ser ouvido.',
-        desc:  'Seu caso não é destravar, é manter o inglês vivo. No Discord a galera pratica sem hora marcada: joga Wordle, comenta o que tá assistindo em inglês, responde quando dá. Tudo <strong>de graça</strong>.',
-        price: 'grátis · começa agora',
-        cta: [ { label: '› Entrar no Discord grátis', url: DISCORD,    ev: 'discord_join',        cls: 'lead-btn-primary' },
-               { label: '› Prefiro começar hoje!',    url: LAC_MENSAL, ev: 'lac_checkout_mensal', cls: 'lead-btn-alt' } ],
-        wa: 'Oi Heitor! Fiz o quiz no Half-o-Fluent. Queria saber mais sobre o Discord.'
+        title: 'Começa pelo Discord, de graça.',
+        desc:  'Lá a galera pratica sem hora marcada: joga Wordle, comenta o que tá assistindo em inglês, responde quando dá.',
+        cta: [ { label: '› Entrar no Discord grátis', url: DISCORD,   ev: 'discord_join',   cls: 'lead-btn-primary' },
+               { label: '› Prefiro o LAC',            url: '#planos', ev: 'quiz_to_planos', cls: 'lead-btn-alt' } ],
+        nome: 'Discord'
       }
     };
 
@@ -1063,40 +1114,14 @@
       success: 'index.html#planos'
     };
 
-    /* PONTUAÇÃO 0-6. Quanto MAIOR, melhor o inglês e mais forte a meta.
-         0-1 => parceiro de prática   2-3 => discord   4-6 => LAC
-       ATALHO: quem tem oportunidade de emprego/estudo la fora vai direto pra LAC. */
-    function route(total, goalJob) {
-      if (goalJob)    { return 'lac'; }
-      if (total >= 4) { return 'lac'; }
-      if (total >= 2) { return 'discord'; }
-      return 'gem';
-    }
-
-    /* Resumo curto das 3 respostas, pra levar contexto pra fora do popup
-       (WhatsApp / notas do Cal.com), sem precisar reabrir o quiz.
-       redirectResumo (2026-08-16): quando o resultado vem de volta por
-       redirect do worker (ver "resultado por redirect" mais abaixo), a
-       pagina recarregou e "answers" esta vazio de novo, entao usa o resumo
-       que a propria pagina mandou pro worker antes de navegar, e que o
-       worker devolveu na URL. */
-    var redirectResumo = null;
-    function quizSummary() {
-      if (redirectResumo != null) { return redirectResumo; }
-      var lines = [];
-      for (var i = 0; i < answers.length; i++) {
-        if (answers[i]) { lines.push('Q' + (i + 1) + ': ' + answers[i].texto); }
-      }
-      return lines.join(' | ');
-    }
-
-    /* Link do Cal.com com nome/notas pre-preenchidos (o Cal.com aceita isso
-       via querystring nativamente: ?name=...&notes=...). Sem nome quando
-       ainda nao foi digitado (ex: botao na propria tela de captura). */
-    function calLink(notes, nome) {
-      var url = CAL_30 + '?notes=' + encodeURIComponent(notes);
-      if (nome) { url += '&name=' + encodeURIComponent(nome); }
-      return url;
+    /* CAMINHO (2026-12-17, Heitor). Todo mundo vai pro LAC, menos:
+         - quem so ta olhando;
+         - quem nao entendeu nem o texto 1, so comeca nos proximos meses e nao tem
+           oportunidade la fora. */
+    function route() {
+      if (quando === 3) { return 'discord'; }
+      if (nivel === 'A1' && quando === 2 && !goalJob) { return 'discord'; }
+      return 'lac';
     }
 
     var overlay = document.getElementById('leadPopup');
@@ -1104,56 +1129,72 @@
     var closeEl = document.getElementById('leadClose');
     if (!overlay || !body) { return; }
 
-    var step = 0, score = 0, goalJob = false, answers = [], leadNome = '';
+    var step = 0, nivel = '', goalJob = false, quando = null, answers = [];
     function track(n) {
       try { if (window.umami) { umami.track(n); } } catch (e) {}
       if (window.hofMeta) { window.hofMeta(n); }
     }
-    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function prog(i) {
       var h = '<div class="q-prog">';
-      for (var k = 0; k < 4; k++) { h += '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }
+      for (var k = 0; k <= ASK.length; k++) { h += '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }
       return h + '</div>';
     }
-    function reset() { step = 0; score = 0; goalJob = false; answers = []; }
+    function reset() { step = 0; nivel = ''; goalJob = false; quando = null; answers = []; }
+    function paint(h) { body.innerHTML = h; body.scrollTop = 0; overlay.scrollTop = 0; }
 
     /* ---------- perguntas ---------- */
     function renderQ() {
-      var q = QUESTIONS[step];
-      var h = prog(step) + '<p class="lead-eyebrow">' + q.eyebrow + '</p><h2 class="lead-title" id="leadTitle">' + q.title + '</h2>';
+      var key = ASK[step], q = QUESTIONS[key];
+      var eyebrow = step === 0 ? '› ' + ASK.length + ' perguntas rápidas, e no fim você recebe o seu relatório'
+                               : '› ' + (step + 1) + ' de ' + ASK.length;
+      var h = prog(step) + '<p class="lead-eyebrow">' + eyebrow + '</p><h2 class="lead-title" id="leadTitle">' + q.title + '</h2>';
+      if (q.sub) { h += '<p class="lead-sub">' + q.sub + '</p>'; }
       for (var i = 0; i < q.opts.length; i++) {
-        h += '<button type="button" class="q-opt" data-v="' + q.opts[i].v + '" data-i="' + i + '">' + q.opts[i].t + '</button>';
+        var o = q.opts[i];
+        h += '<button type="button" class="q-opt' + (o.solo ? ' q-solo' : '') + '" data-i="' + i + '"' +
+             (q.multi ? ' aria-pressed="false"' : '') + '>' +
+             (o.niv && !o.solo ? '<b class="q-num">' + (i + 1) + '</b><span lang="en">' + o.t + '</span>' : o.t) + '</button>';
       }
+      if (q.multi) { h += '<button type="button" class="lead-btn lead-btn-primary" id="qNext">› Ainda não tentei nada</button>'; }
       if (step > 0) { h += '<button type="button" class="q-back" id="qBack">‹ voltar</button>'; }
-      body.innerHTML = h;
+      paint(h);
 
-      var opts = body.querySelectorAll('.q-opt');
+      function next(texto, opcao) {
+        answers[step] = { pergunta: step + 1, chave: key, titulo: q.title, opcao: opcao, texto: texto };
+        track('quiz_a' + (step + 1));   /* quiz_a1, quiz_a2... = respondeu a pergunta N desta pagina */
+        step++;
+        if (step < ASK.length) { renderQ(); }
+        else { track('quiz_completed'); renderForm(); }
+      }
+      var opts = body.querySelectorAll('.q-opt'), nextBtn = document.getElementById('qNext');
       for (var j = 0; j < opts.length; j++) {
         opts[j].addEventListener('click', function () {
-          var v = parseInt(this.getAttribute('data-v'), 10);
-          var i = parseInt(this.getAttribute('data-i'), 10);
-          score += v;
-          if (step === 2 && i === 0) { goalJob = true; }
-          answers[step] = { pergunta: step + 1, opcao: i + 1, texto: this.textContent, peso: v };
-          track('quiz_a' + (step + 1));   /* quiz_a1 / quiz_a2 / quiz_a3 = respondeu a pergunta N */
-          step++;
-          if (step < QUESTIONS.length) { renderQ(); }
-          else { track('quiz_completed'); renderForm(); }
+          var i = parseInt(this.getAttribute('data-i'), 10), o = q.opts[i];
+          if (q.multi) {
+            var on = this.getAttribute('aria-pressed') !== 'true';
+            this.setAttribute('aria-pressed', on ? 'true' : 'false');
+            nextBtn.textContent = body.querySelector('.q-opt[aria-pressed="true"]') ? '› Continuar' : '› Ainda não tentei nada';
+            return;
+          }
+          if (o.niv) { nivel = o.niv; }
+          if (key === 'meta') { goalJob = !!o.job; }
+          next(o.s || o.t, i + 1);
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          var sel = [];
+          for (var k = 0; k < opts.length; k++) { if (opts[k].getAttribute('aria-pressed') === 'true') { sel.push(q.opts[k].t); } }
+          next(sel.length ? sel.join(' · ') : 'Nada ainda', sel.length);
         });
       }
       var back = document.getElementById('qBack');
-      if (back) {
-        back.addEventListener('click', function () {
-          step--;
-          score -= answers[step].peso;
-          if (step === 2) { goalJob = false; }
-          renderQ();
-        });
-      }
+      if (back) { back.addEventListener('click', function () { step--; answers.length = step; renderQ(); }); }
     }
 
     /* ---------- formulario ---------- */
-    function formHtml(eyebrow, title, sub, button) {
+    function formHtml(eyebrow, title, sub, button, extra) {
       return '<p class="lead-eyebrow">' + eyebrow + '</p>' +
         '<h2 class="lead-title" id="leadTitle">' + title + '</h2>' +
         '<p class="lead-sub">' + sub + '</p>' +
@@ -1162,10 +1203,21 @@
         '<input class="lead-input" id="leadNome" type="text" autocomplete="name" placeholder="Como você se chama?" required>' +
         '<label class="lead-label" for="leadZap">WhatsApp (com DDD)</label>' +
         '<input class="lead-input" id="leadZap" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(19) 99999-9999" required>' +
+        (extra || '') +
         '<p class="lead-error" id="leadError" role="alert" hidden></p>' +
         '<button type="submit" class="lead-btn lead-btn-primary" id="leadSubmit">' + button + '</button>' +
-        '<p class="lead-note">Ao continuar, você receberá os meus materiais na próxima página!</p>' +
+        '<p class="lead-note">Ao continuar, você recebe o relatório.</p>' +
         '</form>';
+    }
+    function quizExtra() {
+      var h = '<fieldset class="q-when" id="leadQuando"><legend class="lead-label">Se fizer sentido pra você, quando você começaria?</legend>';
+      for (var i = 0; i < QUANDO.length; i++) {
+        h += '<label><input type="radio" name="quando" value="' + i + '"><span>' + QUANDO[i] + '</span></label>';
+      }
+      return h + '</fieldset>' +
+        '<label class="lead-label" for="leadFrase">Se você já falasse inglês hoje, o que seria diferente na sua vida? (opcional)</label>' +
+        '<p class="q-hint">Responde pra receber o relatório mais completo. Se preferir pular, tudo bem, você recebe o seu do mesmo jeito.</p>' +
+        '<textarea class="lead-input" id="leadFrase" rows="2" maxlength="300"></textarea>';
     }
 
     /* DDDs que existem de verdade no Brasil. Os buracos sao de proposito:
@@ -1188,7 +1240,8 @@
       return d;
     }
 
-    function wireForm(onDone) {
+    var FRASE_KEY = 'hof_quiz_frase';
+    function wireForm() {
       document.getElementById('leadForm').addEventListener('submit', function (ev) {
         ev.preventDefault();
         var n = document.getElementById('leadNome'),
@@ -1210,19 +1263,31 @@
         var zap = zapBR(w.value);
         if (!zap) { return bad('Coloca um WhatsApp brasileiro de verdade, com DDD e o 9 na frente. Ex: (19) 99999-9999', w); }
 
-        leadNome = n.value.trim();   /* guarda pra pre-preencher o Cal.com no resultado */
+        var frase = '';
+        if (ACTIVE === 'quiz') {
+          var box = document.getElementById('leadQuando'), pick = box.querySelector('input:checked');
+          box.classList.remove('is-invalid');
+          if (!pick) { bad('Só falta marcar quando você começaria.'); box.classList.add('is-invalid'); box.scrollIntoView({ block: 'center' }); return; }
+          quando = parseInt(pick.value, 10);
+          frase = document.getElementById('leadFrase').value.replace(/\s+/g, ' ').trim().slice(0, 300);
+          /* a frase volta no relatorio. Fica so neste aparelho, nunca na URL. */
+          try { sessionStorage.setItem(FRASE_KEY, frase); } catch (e) {}
+        }
 
         /* so conta como envio DEPOIS que passou na validacao. */
         track('lead_submit');
 
-        var rota = (ACTIVE === 'quiz') ? route(score, goalJob) : null;
+        var rota = (ACTIVE === 'quiz') ? route() : null;
+        var tentou = null;
+        for (var k = 0; k < answers.length; k++) { if (answers[k].chave === 'tentou') { tentou = answers[k].texto; } }
         var payload = {
           /* manda o numero JA NORMALIZADO (11 digitos nacionais), nao o que a
              pessoa digitou. O worker poe o 55 na frente pro link do wa.me. */
           nome: n.value.trim(), email: '', whatsapp: zap, consent: true,
           source: (ACTIVE === 'quiz') ? 'popup_quiz' : 'popup_oferta',
-          quiz: (ACTIVE === 'quiz') ? { respostas: answers, pontos: score, rota: rota, meta_emprego: goalJob } : null,
-          resumo: (ACTIVE === 'quiz') ? quizSummary() : '',
+          quiz: (ACTIVE === 'quiz') ? { respostas: answers, rota: rota, meta_emprego: goalJob, nivel: nivel,
+                                        palavras: (NIVEIS[nivel] || {}).pal || '', quando: quando, quando_texto: QUANDO[quando], tentou: tentou, frase: frase } : null,
+          resumo: nivel,   /* o worker devolve na URL, e o relatorio le o nivel daqui */
           page: location.href, timestamp: new Date().toISOString()
         };
 
@@ -1278,55 +1343,65 @@
       });
     }
 
-    /* ---------- resultado ---------- */
+    /* ---------- relatorio ---------- */
     function renderResult(forceKey) {
-      /* forceKey (2026-08-16): usado quando o resultado vem de volta por
-         redirect do worker, ai usa a rota que o worker ja calculou em vez de
-         recalcular com score/goalJob (que estao zerados de novo apos o
-         reload da pagina). */
-      var key = forceKey || route(score, goalJob), r = RESULTS[key];
-      if (!r) { key = route(score, goalJob); r = RESULTS[key]; }  /* forceKey invalido/desconhecido: cai pro calculo normal */
+      /* forceKey: a rota que o worker devolveu na URL (a pagina recarregou e o quiz
+         esta zerado). "gem" e o caminho antigo, que nao existe mais: vira LAC. */
+      var key = RESULTS[forceKey] ? forceKey : (forceKey ? 'lac' : route()), r = RESULTS[key];
+      var nv = NIVEIS[nivel], frase = '';
+      try { frase = sessionStorage.getItem(FRASE_KEY) || ''; } catch (e) {}
       track('quiz_result_' + key);
-      var h = '<span class="res-tag">' + r.tag + '</span>' +
-              '<h2 class="lead-title" id="leadTitle">' + r.title + '</h2>' +
-              '<p class="lead-sub">' + r.desc + '</p>' +
-              '<p class="res-price">' + r.price + '</p>';
-      for (var i = 0; i < r.cta.length; i++) {
-        h += '<a href="' + r.cta[i].url + '" target="_blank" rel="noopener" class="lead-btn ' + r.cta[i].cls +
-             '" data-umami-event="' + r.cta[i].ev + '">' + r.cta[i].label + '</a>';
+      var h = '<p class="lead-eyebrow">› o seu relatório</p>';
+      if (nv) {
+        h += '<div class="rep-strip"><div><b>NÍVEL</b><span>' + nivel + '</span></div>' +
+             '<div><b>PALAVRAS</b><span>' + nv.pal + '</span></div>' +
+             '<div><b>INPUT</b><span>' + nv.inp + '</span></div></div>';
       }
-      /* so Cal.com aqui (2026-08-16): o WhatsApp direto mora na tela de
-         captura, essa tela fica so com o agendamento com o resultado
-         ja preenchido nas notas. */
-      var notes = 'Caminho: ' + r.tag.replace('SEU CAMINHO: ', '') + ' | ' + quizSummary();
-      h += '<p class="btn-sep">— ou fala comigo direto —</p>' +
-           '<a href="' + calLink(notes, leadNome) + '" target="_blank" rel="noopener" class="lead-btn lead-btn-alt" data-umami-event="quiz_call">› Marcar 30 min comigo</a>' +
-           '<button type="button" class="lead-btn lead-btn-ghost" id="leadRedo">não é bem isso? refazer</button>';
-      body.innerHTML = h;
+      if (frase) { h += '<p class="rep-frase"><b>O que muda quando você falar inglês</b>“' + esc(frase) + '”</p>'; }
+      h += '<div class="rep-box"><h2 class="lead-title" id="leadTitle">Uma ação por dia</h2>' +
+           '<p>Você não precisa de atividades novas. Pega algo que você já faz e faz em inglês. Escolhe o que cabe no seu dia.</p><ol>';
+      for (var a = 0; a < ACOES.length; a++) { h += '<li><strong>' + ACOES[a][0] + '.</strong> ' + ACOES[a][1] + '</li>'; }
+      h += '</ol></div>' +
+           '<h2 class="lead-title">' + (nivel === 'A1' && r.titleA1 ? r.titleA1 : r.title) + '</h2>' +
+           '<p class="lead-sub">' + r.desc + '</p>';
+      for (var i = 0; i < r.cta.length; i++) {
+        var c = r.cta[i], local = c.url.charAt(0) === '#';
+        h += '<a href="' + c.url + '"' + (local ? ' data-plans="1"' : ' target="_blank" rel="noopener"') +
+             ' class="lead-btn ' + c.cls + '" data-umami-event="' + c.ev + '">' + c.label + '</a>';
+      }
+      /* as notas chegam preenchidas no Cal.com */
+      var notes = 'Quiz do site · ' + (nv ? 'Nível ' + nivel + ' · ' : '') + 'Caminho: ' + r.nome;
+      h += '<p class="rep-est">Esse nível é uma estimativa pela sua leitura. A sua fala a gente só descobre conversando.</p>' +
+           '<a href="' + CAL_30 + '?notes=' + encodeURIComponent(notes) + '" target="_blank" rel="noopener" class="lead-btn lead-btn-alt" data-umami-event="quiz_call">› Marcar 30 min comigo</a>' +
+           '<button type="button" class="lead-btn lead-btn-ghost" id="leadRedo">refazer o quiz</button>';
+      paint(h);
+      var plans = body.querySelectorAll('[data-plans]');
+      for (var p = 0; p < plans.length; p++) {
+        plans[p].addEventListener('click', function (ev) {
+          document.dispatchEvent(new Event('hof:planos'));   /* no oferta.html, abre os precos */
+          hide();
+          /* salto direto: na rolagem suave, as imagens que carregam no caminho empurram a secao
+             e a pessoa para antes dos planos. Repete depois que elas carregam. */
+          ev.preventDefault();
+          [0, 300, 900].forEach(function (ms) {
+            setTimeout(function () { var s = document.getElementById('planos'); if (s) { s.scrollIntoView({ behavior: 'instant' }); } }, ms);
+          });
+        });
+      }
       document.getElementById('leadRedo').addEventListener('click', function () { reset(); track('quiz_redo'); renderQ(); });
     }
 
     function renderForm() {
-      /* Escape hatch (2026-08-16): pra quem chegou ate aqui, ja respondeu o
-         quiz inteiro, mas nao quer digitar nome/whatsapp agora. Em vez de
-         perder essa pessoa, oferece falar direto, sem formulario. So existe
-         no fluxo do quiz (ACTIVE === 'quiz'), a oferta continua sem isso. */
-      var key = (ACTIVE === 'quiz') ? route(score, goalJob) : null;
-      var r = key ? RESULTS[key] : null;
-      var escapeHatch = '';
-      if (r) {
-        /* so WhatsApp aqui (2026-08-16): cada tela com uma opcao so. O
-           agendamento com o resultado prefilled mora na tela de resultado. */
-        escapeHatch = '<p class="btn-sep">— ou fala comigo direto —</p>' +
-          '<a href="' + WA + encodeURIComponent(r.wa) + '" target="_blank" rel="noopener" class="lead-btn lead-btn-wa" data-umami-event="capture_whatsapp">› Chamar no WhatsApp</a>';
-      }
-      body.innerHTML = prog(3) + formHtml(
-        '› pronto, já sei o teu caminho',
-        'Pra onde eu mando?',
-        'Deixa teu contato que eu te mostro o resultado e te mando o acesso.',
-        '› Ver meu resultado'
-      ) + escapeHatch;
-      wireForm(function () { renderResult(); });
+      /* Quem nao quer digitar o contato ainda pode chamar direto no WhatsApp. */
+      paint(prog(ASK.length) + formHtml(
+        '› pronto, o seu relatório tá feito',
+        'Pra quem eu mando?',
+        'Deixa teu contato e eu te mostro o teu nível, quantas palavras você já usa e o que fazer por dia.',
+        '› Ver meu relatório',
+        quizExtra()
+      ) + '<p class="btn-sep">— ou fala comigo direto —</p>' +
+        '<a href="' + WA + encodeURIComponent('Oi Heitor! Fiz o quiz no Half-o-Fluent e queria saber o meu resultado.') + '" target="_blank" rel="noopener" class="lead-btn lead-btn-wa" data-umami-event="capture_whatsapp">› Chamar no WhatsApp</a>');
+      wireForm();
     }
 
     function renderOferta() {
@@ -1337,7 +1412,7 @@
          campanha isso precisa de ajuste (o worker.js so sabe redirecionar de
          volta pro site do quiz, nao pra OFERTA.success). */
       body.innerHTML = formHtml(OFERTA.eyebrow, OFERTA.title, OFERTA.desc, OFERTA.button);
-      wireForm(function () { window.location.href = OFERTA.success; });
+      wireForm();
     }
 
     /* ---------- abrir / fechar ---------- */
@@ -1369,17 +1444,17 @@
         var qs = new URLSearchParams(location.search);
         if (qs.get('leadResult') !== '1') { return; }
         var rota = qs.get('rota') || '';
-        leadNome = qs.get('nome') || '';
-        redirectResumo = qs.get('resumo') || '';
         var saved = qs.get('saved');
         shown = true;
         if (!FORCE) { try { sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {} }
         reset();
+        nivel = NIVEIS[qs.get('resumo')] ? qs.get('resumo') : '';
         overlay.hidden = false;
         document.body.style.overflow = 'hidden';
         track('lead_result_view' + (saved === '0' ? '_unconfirmed' : ''));
         renderResult(rota || null);
-        try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+        ['leadResult', 'rota', 'nome', 'pontos', 'emprego', 'resumo', 'saved'].forEach(function (k) { qs.delete(k); });
+        try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) {}
       } catch (e) {}
     })();
 
