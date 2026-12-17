@@ -12,7 +12,7 @@ Before you push anything to `main`, look at it.
 Open this folder in Windows Explorer:
 
 ```
-C:\Users\halfo\Obsidian-Vault\half-o-fluent-ai\Website Clone\teacher-halfo.github.io-main
+C:\Users\halfo\Obsidian-Vault\half-o-fluent\teacher-halfo.github.io-main
 ```
 
 Double-click `index.html`. It opens in your default browser as a local file (`file:///...`).
@@ -59,7 +59,7 @@ If you already have a real `git clone` of `teacher-halfo.github.io` somewhere on
 
 ```powershell
 # Set these once
-$BUILD = "C:\Users\halfo\Obsidian-Vault\half-o-fluent-ai\Website Clone\teacher-halfo.github.io-main"
+$BUILD = "C:\Users\halfo\Obsidian-Vault\half-o-fluent\teacher-halfo.github.io-main"
 $REPO  = "C:\Users\halfo\Documents\GitHub\teacher-halfo.github.io"   # ← change to your real path
 
 # Copy build into repo (overwrites)
@@ -84,7 +84,7 @@ If you don't have a working git clone:
 cd C:\Users\halfo\Documents
 git clone https://github.com/Teacher-halfo/teacher-halfo.github.io.git
 $REPO = "C:\Users\halfo\Documents\teacher-halfo.github.io"
-$BUILD = "C:\Users\halfo\Obsidian-Vault\half-o-fluent-ai\Website Clone\teacher-halfo.github.io-main"
+$BUILD = "C:\Users\halfo\Obsidian-Vault\half-o-fluent\teacher-halfo.github.io-main"
 
 Copy-Item -Path "$BUILD\index.html"      -Destination "$REPO\index.html"      -Force
 Copy-Item -Path "$BUILD\style.css"       -Destination "$REPO\style.css"       -Force
