@@ -59,17 +59,7 @@
     <title>Half-o-Fluent | Inglês para se conectar de verdade</title>
     <link rel="stylesheet" href="style.css">
 
-    <!-- estilo do vídeo vertical — usa os mesmos tokens do style.css -->
     <style>
-        /* vídeo vertical — Heitor + cortes da LAC */
-        .video-slot {
-            position: relative; width: 100%; aspect-ratio: 9 / 16;
-            background:
-                radial-gradient(ellipse at 50% 45%, rgba(230,168,23,0.18), transparent 60%),
-                linear-gradient(180deg, #211d18 0%, #0F0D0A 100%);
-            display: block; color: var(--mist); cursor: pointer;
-        }
-
         /* ==========================================================
            CARROSSEIS HORIZONTAIS — depoimentos e planos (046b)
            Uma regra so pros dois. Antes cada grid tinha a sua, e os
@@ -155,10 +145,6 @@
         .carousel-btn:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
         .carousel-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
-        /* #metodo agora escuro (rampa de intro a partir do hero) — textos que tinham
-           cor escura fixa precisam clarear pra continuar legíveis no fundo escuro */
-        #metodo .about-text .closer { color: var(--earth-white); }
-        #metodo .about-text .closer.dim-text { color: var(--mist); border-left-color: var(--gray-mid); }
     </style>
 
     <!-- ==================== JSON-LD STRUCTURED DATA ==================== -->
@@ -183,7 +169,8 @@
           ],
           "sameAs": [
             "https://www.instagram.com/teacher_halfo/",
-            "https://www.youtube.com/channel/UCuHEJK9VrkzMF4FsR_xzFWA"
+            "https://www.youtube.com/channel/UCuHEJK9VrkzMF4FsR_xzFWA",
+            "https://www.tiktok.com/@teacher_halfo"
           ]
         },
         {
@@ -279,71 +266,209 @@
 </nav>
 
 <!-- ==================== HERO / BOOT SCREEN ==================== -->
-<header class="hero" id="top">
-    <div class="hero-bg" aria-hidden="true">
-        <div class="hero-mountains"></div>
-        <div class="hero-mist"></div>
-        <div class="hero-scanlines"></div>
-    </div>
+<header class="hero lp-hero" id="top">
+    <div class="hero-bg" aria-hidden="true"><div class="hero-scanlines"></div></div>
 
-    <div class="hero-content">
-        <div class="terminal-window hero-terminal">
-            <div class="terminal-body">
-                <h1 class="hero-headline pixel-font">
-                    Inglês para se conectar <span class="accent">de verdade</span>.
-                </h1>
+    <div class="container narrow" style="position:relative; z-index:1; text-align:center;">
+        <h1 class="hero-headline pixel-font lp-hero-headline" style="margin:0 0 22px;">
+            Inglês para se conectar <span class="accent">de verdade</span>.
+        </h1>
 
-                <!-- VIDEO NO HERO (2026-08-14). Antes morava no #metodo e so 11%
-                     chegavam nele. Toca sozinho, mudo, dentro da mesma caixa. -->
-                <div class="terminal-window hero-video-wrap">
-                    <video class="video-slot" id="heroVideo" controls playsinline autoplay muted preload="auto"
-                           style="object-fit:cover;"
-                           onplay="window.umami && umami.track('hero_video_play')">
-                        <source src="assets/a-diferenca.mp4" type="video/mp4">
+        <div class="terminal-window hv-frame">
+            <div class="terminal-bar">
+                <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+            </div>
+            <!-- Para trocar o video ou a capa: poe o arquivo novo em assets/ com o MESMO nome
+                 (herovideo.mp4, ate 100 MB, 16:9 · heroposter.jpg) e faz o push. -->
+            <div class="hv-slot" id="hvSlot">
+                <div class="hv-box" id="hvBox">
+                    <video class="hv-video" id="heroVideo" controls playsinline preload="none" poster="assets/heroposter.jpg">
+                        <source src="assets/herovideo.mp4" type="video/mp4">
                         Seu navegador não suporta vídeo embutido.
                     </video>
-                </div>
-
-                <p class="hero-sub">Sem gramátiquinha que ninguém liga. Sem aquele avançado que não sabe falar. Só prática de verdade, desde o primeiro dia.</p>
-                <div class="hero-cta">
-                    <!-- 2026-08-14: era um link fantasma (btn-ghost) pro #metodo e levou
-                         0 cliques em 353 visitantes. Agora e botao de verdade e aponta
-                         pros planos, porque o video no hero ja faz o papel do #metodo. -->
-                    <a href="#planos" class="btn-primary pixel-font">› ver os planos</a>
+                    <button type="button" class="hv-play" id="hvPlay" aria-label="Assistir ao vídeo">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+                    </button>
+                    <button type="button" class="hv-close" id="hvClose" aria-label="Fechar o vídeo">&#10005;</button>
+                    <div class="video-end" id="videoEnd">
+                        <p class="ve-title">Agora você já sabe a diferença.<br>Estudar inglês e viver o inglês de verdade, não são a mesma coisa</p>
+                        <a href="#planos" class="ve-cta" data-umami-event="end_banner_cta">› Entrar no LAC</a>
+                        <button type="button" class="ve-replay" id="replayBtn">↻ assistir de novo</button>
+                    </div>
                 </div>
             </div>
         </div>
 
+        <!-- o video termina dizendo "aqui embaixo tem um link": este botao tem que ficar logo depois dele -->
+        <div class="hero-cta" style="justify-content:center;">
+            <a href="#planos" class="btn-primary pixel-font hv-cta">› ver os planos</a>
+        </div>
+
+        <p class="hero-sub lp-hero-sub" style="margin:26px 0 0;">Sem gramátiquinha que ninguém liga. Sem aquele avançado que não sabe falar. Só prática de verdade, desde o primeiro dia.</p>
     </div>
 </header>
 
-<!-- ============================= MÉTODO ============================= -->
-<section id="metodo" class="section section-dark">
-    <div class="container">
-        <div class="section-header">
-            <span class="section-label-dark pixel-font">› O que é o Half-o-FLuent?</span>
+<!-- ==================== A · O DIAGNÓSTICO · PARCHMENT ==================== -->
+<section class="section section-parchment" id="metodo">
+    <div class="container narrow">
+        <h2 class="section-title pixel-font lp-title">Você trava, mas não é falta de conhecimento.</h2>
+
+        <p class="lp-body">
+            Você sabe a palavra, entendeu tudo que a pessoa falou, e mesmo assim a frase não sai na hora.
+            Parece que falta uma ponte entre o que você sabe e o que você consegue produzir.
+        </p>
+        <p class="lp-body">
+            Isso não é vergonha, nem é falta de estudo.
+        </p>
+        <p class="lp-body">
+            Mas isso te faz achar que precisa estudar mais gramática, mais vocabulário, mais um curso.
+            Só que você já estuda faz anos. Se só estudar resolvesse, você já tinha resolvido.
+        </p>
+
+        <a href="#exemplo" class="cta-down" data-umami-event="cta_down_diagnostico">› então qual é o problema? ↓</a>
+    </div>
+</section>
+
+<!-- ==================== B · O EXEMPLO · DARK ==================== -->
+<section class="section section-dark" id="exemplo">
+    <div class="container narrow">
+        <h2 class="section-title pixel-font section-title-dark lp-title">Vamos imaginar uma situação que eu tenho certeza que você já viveu.</h2>
+
+        <p class="lp-body">
+            Você sabe exatamente o que quer falar. Em português, a frase sai sozinha. Em inglês você começa...
+        </p>
+
+        <div class="flip">
+            <p class="flip-line flip-wrong">I have 24 years<span class="flip-caret">_</span></p>
+            <p class="flip-gap">um segundo</p>
+            <p class="flip-line flip-right">I AM 24 years old!</p>
         </div>
 
-        <div class="about-layout">
-            <div class="about-portrait-wrap">
-                <img src="assets/heitor-mug.png" alt="Teacher Heitor" class="about-portrait">
+        <p class="lp-body" style="margin-top:28px;">
+            Você sabe o verbo <em>to be</em>. Aprendeu ele na primeira semana de qualquer curso, viu ele em toda
+            série que você assistiu, leu ele em todo post que você abriu. Não foi falta de conhecimento.
+        </p>
+        <p class="lp-body">
+            O que aconteceu é que o português chegou primeiro. Na hora de falar, o seu cérebro pega o caminho
+            que ele já usou dez mil vezes, <em>ter</em> vinte e quatro anos, e a resposta certa chega meio segundo
+            depois, quando você já falou.
+        </p>
+        <p class="lp-punch">
+            Você não perdeu para falta de estudo. Você perdeu para velocidade.
+        </p>
+    </div>
+</section>
+
+<!-- ==================== C · O MECANISMO · PARCHMENT ==================== -->
+<section class="section section-parchment" id="mecanismo">
+    <div class="container narrow">
+        <p class="lp-kicker">› POR QUE ISSO ACONTECE</p>
+        <h2 class="section-title pixel-font lp-title">O problema não é que falta conhecimento. É o caminho que esse conhecimento percorre para sair da sua cabeça.</h2>
+
+        <p class="lp-body">
+            Assistir série em inglês, ouvir música, jogar um jogo, tudo isso é consumo. Consumo é ótimo, e você
+            precisa dele todo dia. Só que ele treina o seu cérebro a entender. Não a produzir.
+        </p>
+        <p class="lp-body">
+            São dois caminhos diferentes dentro da sua cabeça. Você andou muito num deles e quase nada no outro.
+        </p>
+        <p class="lp-body">
+            E você vai pensar: mas eu já fiz curso. Eu sei, eu também aprendi assim. Mas olha o que acontece numa
+            aula comum: Teacher fala, você lê a opção que o livro te dá, você responde, e a aula acaba.
+        </p>
+        <p class="lp-body">
+            Em que momento você produziu inglês? A frase que você disse não foi criada pelo seu cérebro, alguém
+            disse ela para você.
+        </p>
+        <p class="lp-body">
+            Por quanto tempo você realmente produziu inglês? Um minuto? Dois? O resto foi consumo.
+        </p>
+
+        <a href="#dentro" class="cta-down" data-umami-event="cta_down_mecanismo">› e o que muda aqui dentro ↓</a>
+    </div>
+</section>
+
+<!-- ==================== D · AS QUATRO FERRAMENTAS · DARK ==================== -->
+<section class="section section-dark" id="dentro">
+    <div class="container narrow">
+        <p class="lp-kicker">› ONDE ISSO ACONTECE</p>
+        <h2 class="section-title pixel-font section-title-dark lp-title">O LAC não é um curso. É uma comunidade para você usar o inglês que já tem, para conseguir chegar na fluência.</h2>
+
+        <p class="lp-body">
+            Quando você começa, você recebe acesso às quatro ferramentas que a gente usa toda semana.
+        </p>
+
+        <div class="doors">
+
+            <div class="door">
+                <span class="door-num">01</span>
+                <h3>Discord</h3>
+                <p>
+                    A comunidade, e o lugar onde a prática extra do LAC acontece. É onde você usa o que você já
+                    consome hoje, junto com outras pessoas que estão fazendo a mesma coisa, mas cada um da sua forma.
+                </p>
             </div>
 
-            <div class="about-text">
-                <h2 class="section-title-dark pixel-font">"Eu já to estudando faz tempo, já sou QUASE fluente."</h2>
-                <p>Essa é a frase que todo aluno fala, <strong>o que eles não falam é Inglês.</strong></p>
-
-                <p>"Aprender" Inglês não é diferente de "aprender" Português, ninguém te mostrou uma tabela de grámatica antes de você conseguir falar o que queria comer. Mas quando o assunto é Inglês, todo mundo acha que tem que chegar na fluência para dizer que sabe outro idioma.</p>
-
-                <p>E praticar não é só assistir série ou entender um podcast em Inglês. Isso é consumo, e <strong>consumir inglês é otimo, mas isso só ensina o seu cérebro a entender</strong>, não a produzir. Para usar o Inglês, o cérebro precisa fazer alguma coisa com o que ele recebeu. A gente precisa processar essas informações que você já está adquirindo hoje, para que você possa chegar na fluência de verdade.</p>
-
-                <p>Os meus alunos não fazem "aulas de Inglês", isso você consegue fazer sozinho e até de graça. Você precisa trabalhar <strong>listening</strong>, <strong>speaking</strong>, <strong>reading</strong> e <strong>writing</strong>, porque cada uma força o seu cérebro a processar inglês de um jeito diferente.</p>
-
-                <p class="closer">Isso que é aprender Inglês. Não é matéria de prova, até o TOEFL já mudou a avaliação para ignorar isso. <strong>O idioma é uma ferramenta para comunicação, com qualquer pessoa, em qualquer lugar do mundo</strong>.</p>
-
-                <p class="closer dim-text">E é isso que você vai aprender, como usar essa ferramenta.</p>
+            <div class="door">
+                <span class="door-num">02</span>
+                <h3>Classroom</h3>
+                <p>
+                    Quatro atividades toda semana: uma de leitura, uma de escuta, uma de escrita e uma de fala.
+                    Cada uma obriga o seu cérebro a processar de um jeito diferente. Toda segunda entra um tema
+                    novo através da newsletter da semana.
+                </p>
             </div>
+
+            <div class="door">
+                <span class="door-num">03</span>
+                <h3>WhatsApp Feedback</h3>
+                <p>
+                    Eu checo tudo o que você faz na comunidade. E não é só marcar o que está errado: eu escrevo
+                    o motivo de cada mudança que eu propus. É a diferença entre saber que errou e saber por que
+                    deveria ser diferente.
+                </p>
+            </div>
+
+            <div class="door">
+                <span class="door-num">04</span>
+                <h3>Uma aula de conversação, só sua</h3>
+                <p>
+                    Trinta minutos comigo, e quem marca é você, quando quiser. Serve para treinar exatamente o
+                    que você não conseguiu produzir naquele mês.
+                </p>
+            </div>
+
+            <div class="door door-annual">
+                <span class="door-num">+ SÓ NO ANUAL</span>
+                <h3>Personal Curriculum</h3>
+                <p>
+                    É um documento seu. Ele abre com o seu nível, a sua faixa de vocabulário e quanto de inglês
+                    você precisa por semana. Depois vem uma tarefa por página: por que ela existe, como fazer, e
+                    onde mandar o resultado. Cada tarefa parte de uma coisa que você já assiste, já lê ou já
+                    escuta, e o que você produz chega até mim no Discord ou no WhatsApp para eu checar com você.
+                </p>
+                <p>
+                    A gente senta e monta o roteiro do seu ano inteiro, com os temas e os tópicos do seu uso
+                    específico do inglês. É o que você só consegue adquirir com o compromisso de usar o inglês,
+                    do mesmo jeito que o Português.
+                </p>
+            </div>
+
         </div>
+    </div>
+</section>
+
+<!-- ==================== E · O QUE O LAC NÃO É · PARCHMENT ==================== -->
+<section class="section section-parchment" id="naoe">
+    <div class="container narrow">
+        <h2 class="section-title pixel-font lp-title">O que o LAC não é</h2>
+
+        <ul class="nots">
+            <li>Não é um curso de gramática. Não tem trilha de tempos verbais para você decorar.</li>
+            <li>Não é aula gravada toda semana. É uma aula ao vivo por mês, e quem marca é você, quando quiser.</li>
+        </ul>
+
+        <a href="#planos" class="cta-down" data-umami-event="cta_down_naoe">› ver os planos ↓</a>
     </div>
 </section>
 
@@ -380,10 +505,11 @@
                 <p class="biome-subtitle pixel-font">— Lang. Acq. Club —</p>
                 <p class="biome-price body-font">R$ 94,90 <span class="biome-period">/mês</span></p>
                 <ul class="biome-list">
-                    <li>O lugar para você adquirir o inglês como uma ferramenta.</li>
-                    <li>Classroom com uma trilha de aprendizado para usar o inglês hoje.</li>
-                    <li>Atividades semanais para trabalhar o inglês em todos os sentidos.</li>
-                    <li>Lista de Espera para as vagas de Conversation Classes!</li>
+                    <li>O lugar para você usar o inglês que já tem.</li>
+                    <li>Classroom com 4 atividades por semana: leitura, escuta, escrita e fala.</li>
+                    <li>Correção individual, com o motivo de cada mudança.</li>
+                    <li>Uma aula de conversação por mês, marcada por você.</li>
+                    <li>Lista de espera para as vagas semanais de Conversation Class.</li>
                 </ul>
                 <p class="biome-pitch">O jeito mais tranquilo de se adquirir vivência com o inglês. Para quem precisa do compromisso, mas não tem o tempo.</p>
                 <a href="https://buy.stripe.com/eVqbJ2d9YbNU4fJcIebfO09" class="btn-secondary biome-cta pixel-font" target="_blank" rel="noopener" data-umami-event="lac_checkout_mensal">› Consiga seu acesso aqui</a>
@@ -397,10 +523,10 @@
                 <p class="biome-subtitle pixel-font">— W/ Personal Curriculum —</p>
                 <p class="biome-price body-font">R$ 949,90 <span class="biome-period">/ano</span></p>
                 <ul class="biome-list">
-                    <li>Todo mês eu te mostro 4 temas, mas no ano eu te mostro todos.</li>
-                    <li>Dezenas de assuntos da atualidade pra usar o inglês.</li>
-                    <li>Prioridade total para as vagas de Conversation Classes.</li>
-                    <li>Assim que começar, eu crio com você um roteiro personalizado, com assuntos e tópicos para o seu uso específico!</li>
+                    <li>Tudo do mensal, o ano inteiro.</li>
+                    <li>Personal Curriculum: a gente senta e monta o roteiro do seu ano.</li>
+                    <li>Dezenas de assuntos da atualidade para usar o inglês.</li>
+                    <li>Prioridade total para as vagas semanais de Conversation Class.</li>
                 </ul>
                 <p class="biome-pitch">O jeito mais completo de começar a sua vivência com o inglês. Para quem quer o caminho todo de uma vez.</p>
                 <a href="https://buy.stripe.com/4gM00k4Ds5pw4fJeQmbfO0b" class="btn-primary biome-cta pixel-font" target="_blank" rel="noopener" data-umami-event="lac_checkout_anual">› Receba o plano anual</a>
@@ -411,14 +537,116 @@
     </div>
 </section>
 
+<!-- ==================== F · DEMONSTRAÇÃO · DARK ====================
+     Onze telas. Toda imagem é 9:16, exportada em 1080x1920, e entra em assets/
+     com o nome exato que está no src. Print que falta fica comentado: descomenta
+     o bloco quando o arquivo existir, não mexe em mais nada.
+     ================================================================ -->
+<section class="section section-dark" id="demo">
+    <div class="container">
+        <div class="section-header" style="text-align:center;">
+            <span class="section-label-dark pixel-font">› DEMONSTRAÇÃO</span>
+        </div>
+        <h2 class="section-title pixel-font section-title-dark" style="text-align:center;">Veja o LAC por dentro</h2>
+        <p class="shot-hint">← arraste para o lado · toque numa tela para ampliar →</p>
+
+        <div class="shot-grid" style="max-width:1000px; margin:0 auto;">
+
+            <figure class="shot shot--desk" style="margin:0;">
+                <div class="shot-chrome"><i></i><i></i><i></i><span>classroom.google.com</span></div>
+                <img src="assets/lac-01-temas.png" alt="A lista de temas de cada semana no Classroom" loading="lazy">
+                <figcaption class="shot-cap">Um tema novo toda semana</figcaption>
+            </figure>
+
+            <figure class="shot shot--phone" style="margin:0;">
+                <img src="assets/lac-02-semana.png" alt="A semana aberta no celular, com as quatro atividades" loading="lazy">
+                <figcaption class="shot-cap">As quatro atividades da semana</figcaption>
+            </figure>
+
+            <figure class="shot shot--phone" style="margin:0;">
+                <img src="assets/lac-03-newsletter.png" alt="A newsletter de segunda no celular, com as expressoes marcadas" loading="lazy">
+                <figcaption class="shot-cap">A newsletter de segunda</figcaption>
+            </figure>
+
+            <figure class="shot shot--desk" style="margin:0;">
+                <div class="shot-chrome"><i></i><i></i><i></i><span>docs.google.com/forms</span></div>
+                <img src="assets/lac-04-task-R.png" alt="A atividade de leitura da semana" loading="lazy">
+                <figcaption class="shot-cap">[R] A atividade de leitura</figcaption>
+            </figure>
+
+            <figure class="shot shot--desk" style="margin:0;">
+                <div class="shot-chrome"><i></i><i></i><i></i><span>docs.google.com/forms</span></div>
+                <img src="assets/lac-06-task-W.png" alt="A atividade de escrita da semana" loading="lazy">
+                <figcaption class="shot-cap">[W] A atividade de escrita</figcaption>
+            </figure>
+
+            <figure class="shot shot--phone" style="margin:0;">
+                <img src="assets/lac-07-task-S.png" alt="A atividade de fala da semana, no celular" loading="lazy">
+                <figcaption class="shot-cap">[S] A atividade de fala</figcaption>
+            </figure>
+
+            <figure class="shot shot--phone" style="margin:0;">
+                <img src="assets/lac-08-conversation.png" alt="A agenda pra marcar a aula de conversacao do mes" loading="lazy">
+                <figcaption class="shot-cap">Marcando a sua aula de conversacao</figcaption>
+            </figure>
+
+            <figure class="shot shot--desk" style="margin:0;">
+                <div class="shot-chrome"><i></i><i></i><i></i><span>classroom.google.com</span></div>
+                <img src="assets/lac-09-correcao.png" alt="Uma atividade corrigida, com o motivo de cada mudanca" loading="lazy">
+                <figcaption class="shot-cap">A correção, com o motivo</figcaption>
+            </figure>
+
+            <figure class="shot shot--phone" style="margin:0;">
+                <img src="assets/lac-11-discord.png" alt="Uma pratica extra publicada no Discord" loading="lazy">
+                <figcaption class="shot-cap">A prática extra no Discord</figcaption>
+            </figure>
+
+        </div>
+
+        <p class="shot-reassure">
+            Celular, computador ou tablet: abre em qualquer um. As atividades são curtas e você pode fazer em
+            qualquer lugar. Não tem horário obrigatório, só o seu compromisso de participar toda semana.
+        </p>
+
+        <a href="#semana" class="cta-down" data-umami-event="cta_down_demo">› como é a sua semana ↓</a>
+    </div>
+</section>
+
+<!-- ==================== G · SUA SEMANA · PARCHMENT ==================== -->
+<section class="section section-parchment" id="semana">
+    <div class="container narrow">
+        <p class="lp-kicker">› NO SEU RITMO</p>
+        <h2 class="section-title pixel-font lp-title">Como é a sua semana no LAC</h2>
+
+        <ul class="rhythm">
+            <li>
+                <span class="when">SEGUNDA</span>
+                <span class="what">Eu te envio a newsletter com as expressões marcadas. Isso te mostra o que você precisa entender para conseguir praticar aquela semana na comunidade.</span>
+            </li>
+            <li>
+                <span class="when">DURANTE A SEMANA</span>
+                <span class="what">As quatro atividades chegam para você acessar no seu tempo, na ordem que você quiser. O objetivo delas é te mostrar onde o seu inglês consegue chegar, e como fazer ele chegar ainda mais longe.</span>
+            </li>
+            <li>
+                <span class="when">DEPOIS DE CADA UMA</span>
+                <span class="what">A correção com o motivo de cada mudança feita por mim. O que você produz só está errado quando não consegue ser compreendido, o que eu faço é te ouvir e entender onde a sua comunicação para de ser entendida.</span>
+            </li>
+            <li>
+                <span class="when">UMA VEZ POR MÊS</span>
+                <span class="what">A sua aula de conversação, marcada por você, no horário que você quiser. Através dessa aula, eu te explico exatamente o que aconteceu no seu uso, e o que fazer para desenvolver a sua habilidade linguística.</span>
+            </li>
+            <li>
+                <span class="when">QUANDO QUISER USAR O SEU DIA PARA APRENDER</span>
+                <span class="what">No Discord, você acessa a prática extra e a comunidade. Lá você usa as séries, filmes, músicas, jogos, e tudo aquilo que você já sabe que pode te ensinar, de uma forma onde isso realmente vira conhecimento adquirido.</span>
+            </li>
+        </ul>
+    </div>
+</section>
+
 <!-- ==================== PROVA VIVA ==================== -->
 <section id="prova" class="section section-dark">
     <div class="container">
-        <div class="section-header">
-            <span class="section-label-dark pixel-font">› A prática muda a sua experiência.</span>
-        </div>
-
-        <h2 class="section-title-dark pixel-font"><span class="accent">Além de você</span>, que já aprendeu o Português do mesmo jeito.</h2>
+        <h2 class="section-title-dark pixel-font">A prática muda a sua experiência.</h2>
 
         <div class="testimonial-grid">
             <article class="terminal-window testimonial-card">
@@ -495,9 +723,9 @@
                 <img src="assets/icon-instagram.png" alt="Instagram">
                 <span class="stage-label pixel-font">instagram</span>
             </a>
-            <a href="https://discord.gg/bJD7fcKxhy" class="stage-card" target="_blank" rel="noopener">
-                <img src="assets/icon-discord.png" alt="Discord">
-                <span class="stage-label pixel-font">discord</span>
+            <a href="https://www.tiktok.com/@teacher_halfo" class="stage-card" target="_blank" rel="noopener">
+                <img src="assets/icon-tiktok.png" alt="TikTok">
+                <span class="stage-label pixel-font">tiktok</span>
             </a>
         </div>
     </div>
@@ -508,7 +736,7 @@
     <div class="container narrow centered">
 
         <h2 class="final-headline pixel-font">
-            Pronto para entrar?
+            Pronto para começar?
         </h2>
 
         <a href="https://buy.stripe.com/eVqbJ2d9YbNU4fJcIebfO09" class="btn-primary btn-final pixel-font" target="_blank" rel="noopener" data-umami-event="lac_checkout_mensal">
@@ -533,10 +761,6 @@
 <!-- ==================== FOOTER ==================== -->
 <footer class="site-footer">
     <div class="container">
-        <pre class="ascii-sig" aria-hidden="true">
-╭─────────────────────────────────────────╮
-│  half-o-fluent · since 2024 · made in BR │
-╰─────────────────────────────────────────╯</pre>
         <p class="pixel-font footer-line">© Half-o-Fluent · Teacher Heitor</p>
         <p class="footer-line dim-text">conversa &gt; gramática · sempre.</p>
     </div>
@@ -548,21 +772,80 @@
     <span>Conversar com o Heitor no WhatsApp</span>
 </a>
 
-<!-- ==================== AUTOPLAY MUDO (vídeo do hero) ==================== -->
+<!-- ==================== VIDEO DO HERO ====================================
+     So toca com o clique. Enquanto toca e a pessoa desce a pagina, ele fica preso
+     no topo da tela; sem clique, ele sobe junto com a pagina. No fim, banner de CTA.
+     Eventos: hero_video_play (1x por visita), video_25/50/75/95, video_ended.
+     Igual no index.html e no oferta.html. Mude nos dois.
+     ======================================================================== -->
 <script>
 (function(){
-    var v = document.getElementById('heroVideo');
-    if (!v) return;
-    v.muted = true;                 // navegadores só deixam tocar sozinho se estiver mudo
-    var p = v.play();
-    if (p && p.catch) p.catch(function(){});
+    var v = document.getElementById('heroVideo'), slot = document.getElementById('hvSlot');
+    if (!v || !slot) return;
+    var box = document.getElementById('hvBox'), hero = slot.closest('.hero'), nav = document.querySelector('.navbar');
+    var end = document.getElementById('videoEnd');
+    var desk = window.matchMedia('(min-width: 1100px)');
+    var pinned = false, closed = false, counted = false, maxSeen = 0;
+    var marks = [ { p: 0.25, n: 'video_25' }, { p: 0.50, n: 'video_50' }, { p: 0.75, n: 'video_75' }, { p: 0.95, n: 'video_95' } ];
+
+    function track(n){ try { if (window.umami) umami.track(n); } catch(e){} }
+
+    v.removeAttribute('controls');      /* sem JS os controles nativos continuam la */
+
+    function start(){
+        end.classList.remove('is-on');
+        slot.classList.add('is-started');
+        v.controls = true;
+        var p = v.play();
+        if (p && p.catch) p.catch(function(){
+            if (v.paused && !v.currentTime) { slot.classList.remove('is-started'); v.controls = false; }
+        });
+    }
+
+    function place(){
+        if (document.fullscreenElement) return;
+        var top = nav ? nav.offsetHeight : 0, r = slot.getBoundingClientRect();
+        var past = desk.matches ? r.bottom <= top : r.top < top;
+        var want = past && !closed && !v.ended && (pinned || !v.paused);
+        if (want !== pinned) { pinned = want; hero.classList.toggle('hv-pinned', pinned); }
+        box.style.top = pinned ? top + (desk.matches ? 16 : 0) + 'px' : '';
+        /* os links internos param embaixo do video, nao atras dele */
+        document.documentElement.style.scrollPaddingTop = (pinned && !desk.matches) ? (top + box.offsetHeight) + 'px' : '';
+    }
+
+    document.getElementById('hvPlay').addEventListener('click', start);
+    document.getElementById('replayBtn').addEventListener('click', function(){ v.currentTime = 0; start(); });
+    document.getElementById('hvClose').addEventListener('click', function(){ closed = true; v.pause(); place(); });
+
+    v.addEventListener('play', function(){
+        closed = false;
+        if (!counted) { counted = true; track('hero_video_play'); }
+        place();
+    });
+    v.addEventListener('timeupdate', function(){
+        if (!v.duration || !isFinite(v.duration)) return;
+        if (v.currentTime > maxSeen) maxSeen = v.currentTime;
+        marks.forEach(function(m){ if (!m.done && maxSeen / v.duration >= m.p) { m.done = true; track(m.n); } });
+    });
+    v.addEventListener('ended', function(){
+        track('video_ended');
+        try {
+            if (document.fullscreenElement) document.exitFullscreen();
+            else if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen();
+        } catch(e){}
+        v.controls = false;
+        end.classList.add('is-on');
+        place();
+    });
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
 })();
 </script>
 
 <!-- ==================== CARROSSEL: setas pra avançar/voltar (o swipe com o dedo também funciona) ==================== -->
 <script>
 (function(){
-    var tracks = document.querySelectorAll('.error-grid, .testimonial-grid, .biome-grid');
+    var tracks = document.querySelectorAll('.error-grid, .testimonial-grid, .biome-grid, .shot-grid');
     tracks.forEach(function(track){
         var nav  = document.createElement('div');
         nav.className = 'carousel-nav';
@@ -598,6 +881,55 @@
 })();
 </script>
 
+
+<!-- ==================== AMPLIAR UMA TELA DO CARROSSEL ====================
+     Clique ou toque em qualquer print abre ele em tamanho real. No celular a
+     caixa rola nos dois eixos, que e o unico jeito de ler uma captura de
+     computador num telefone. Esc ou toque fora fecha.
+     ======================================================================= -->
+<script>
+(function(){
+    var shots = document.querySelectorAll('.shot img');
+    if (!shots.length) return;
+
+    var ov = document.createElement('div');
+    ov.className = 'shot-lightbox';
+    ov.innerHTML = '<p class="sl-tip">tamanho real \u00b7 arraste pra ler</p>' +
+                   '<button type="button" class="sl-close" aria-label="Fechar">\u00d7</button>' +
+                   '<div class="sl-body"><img alt=""></div>';
+    document.body.appendChild(ov);
+
+    var big  = ov.querySelector('img');
+    var body = ov.querySelector('.sl-body');
+
+    function abrir(src, alt, nome){
+        big.src = src; big.alt = alt || '';
+        ov.classList.add('is-on');
+        document.body.style.overflow = 'hidden';
+        body.scrollTop = 0; body.scrollLeft = 0;
+        try { if (window.umami) umami.track('shot_zoom', { tela: nome }); } catch(e){}
+    }
+    function fechar(){
+        ov.classList.remove('is-on');
+        big.removeAttribute('src');
+        document.body.style.overflow = '';
+    }
+
+    shots.forEach(function(im){
+        im.addEventListener('click', function(){
+            var nome = (im.getAttribute('src') || '').split('/').pop();
+            abrir(im.currentSrc || im.src, im.alt, nome);
+        });
+    });
+
+    ov.addEventListener('click', function(e){
+        if (e.target === ov || e.target === body || e.target.className === 'sl-close') fechar();
+    });
+    document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape' || e.key === 'Esc') fechar();
+    });
+})();
+</script>
 
 <!-- ====================================================================
      POPUP DO SITE  ·  QUIZ "SEU CAMINHO"  (2026-08-12)
@@ -1124,13 +1456,13 @@
     var vInView = false, pending = false;
 
     function videoBusy() { return !!(heroV && vInView && !heroV.paused && !heroV.ended); }
-    function request()   { if (shown) { return; } if (videoBusy()) { pending = true; return; } show(); }
-    function release()   { if (pending && !videoBusy()) { pending = false; show(); } }
+    function request()   { if (shown || (heroV && heroV.ended)) { return; } if (videoBusy()) { pending = true; return; } show(); }
+    function release()   { if (pending && !videoBusy() && !heroV.ended) { pending = false; show(); } }
 
     if (heroV) {
       heroV.addEventListener('pause', release);
-      /* video acabou = assistiu ate o fim. Melhor momento possivel pra perguntar. */
-      heroV.addEventListener('ended', function () { release(); request(); });
+      /* video acabou (2026-12-17): nao abre mais. A ultima fala manda a pessoa pros
+         planos, "aqui embaixo", e o quiz nao pode cair por cima deles. */
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (e) { vInView = e[0].isIntersecting; release(); },
                                  { threshold: 0.35 }).observe(heroV);
@@ -1166,8 +1498,8 @@
 
 <!-- ===== TRACKING DO MEIO DO FUNIL (2026-08-12) =====================
      Nao mexe em markup nenhum. So escuta o que ja existe na pagina.
-     Eventos: hero_cta_metodo, video_25, video_50, video_75, video_95,
-              video_unmuted, video_ended, scroll_to_planos
+     Eventos: hero_cta_planos, scroll_to_metodo, scroll_to_planos
+     (os do video estao no bloco VIDEO DO HERO)
      ================================================================= -->
 <script>
 (function(){
@@ -1186,36 +1518,6 @@
   /* 1. clique no botao do hero (agora aponta pros planos) */
   var cta = document.querySelector('.hero-cta a[href="#planos"]');
   if (cta) cta.addEventListener('click', function(){ track('hero_cta_planos'); });
-
-  /* 2. progresso do video, em % do ponto mais longe assistido de verdade.
-        cada marco dispara UMA vez so. rebobinar nao conta de novo. */
-  var v = document.getElementById('heroVideo');
-  if (v) {
-    var maxSeen = 0, wasMuted = true;
-    var marks = [
-      { p:0.25, n:'video_25', done:false },
-      { p:0.50, n:'video_50', done:false },
-      { p:0.75, n:'video_75', done:false },
-      { p:0.95, n:'video_95', done:false }
-    ];
-    v.addEventListener('timeupdate', function(){
-      var d = v.duration;
-      if (!d || !isFinite(d)) { return; }
-      if (v.currentTime > maxSeen) { maxSeen = v.currentTime; }
-      var f = maxSeen / d;
-      for (var i = 0; i < marks.length; i++) {
-        if (!marks[i].done && f >= marks[i].p) { marks[i].done = true; track(marks[i].n); }
-      }
-    });
-
-    v.addEventListener('ended', function(){ track('video_ended'); });
-
-    /* som ligado pela pessoa nos controles nativos do player */
-    v.addEventListener('volumechange', function(){
-      if (wasMuted && !v.muted) { wasMuted = false; track('video_unmuted'); }
-      else if (v.muted) { wasMuted = true; }
-    });
-  }
 
   /* 3. chegou no metodo. com o video no hero, ESTE virou o termometro de
         scroll (antes era o hero_video_play). dispara uma vez so. */
